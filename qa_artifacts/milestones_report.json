@@ -1,0 +1,102 @@
+{
+  "checkpoints": {
+    "m1": {
+      "actual": {
+        "peak_grid_kw": 101.512576,
+        "round": 1,
+        "seed": 7,
+        "soc_max": 0.933333,
+        "soc_min": 0.1,
+        "total_cost": 312.395312,
+        "violations": 0
+      },
+      "expected": {
+        "peak_grid_kw": 101.512576,
+        "round": 1,
+        "seed": 7,
+        "soc_max": 0.933333,
+        "soc_min": 0.1,
+        "total_cost": 312.395312,
+        "violations": 0
+      },
+      "match": true
+    },
+    "m2": {
+      "actual": {
+        "dr_kwh": 80.0,
+        "migrated_tariff_version": 3,
+        "migration_idempotent": true,
+        "required_reserve_kw": 12.798489,
+        "round": 2,
+        "total_cost": 302.697254,
+        "violations": 0
+      },
+      "expected": {
+        "dr_kwh": 80.0,
+        "migrated_tariff_version": 3,
+        "migration_idempotent": true,
+        "required_reserve_kw": 12.798489,
+        "round": 2,
+        "total_cost": 302.697254,
+        "violations": 0
+      },
+      "match": true
+    },
+    "m3": {
+      "actual": {
+        "alt_cost_gap_pct": 2.333,
+        "alt_total_cost": 400.422368,
+        "ev_kwh": 109.088705,
+        "evening_max_grid_kw": 105.396858,
+        "round": 3,
+        "total_cost": 391.293345,
+        "violations": 0
+      },
+      "expected": {
+        "alt_cost_gap_pct": 2.333,
+        "alt_total_cost": 400.422368,
+        "ev_kwh": 109.088705,
+        "evening_max_grid_kw": 105.396858,
+        "round": 3,
+        "total_cost": 391.293345,
+        "violations": 0
+      },
+      "match": true
+    },
+    "m4": {
+      "actual": {
+        "carbon_cap_kg": 1000.0,
+        "carbon_kg": 982.361658,
+        "island_grid_sum_kw": 0.0,
+        "resume_hash_match": true,
+        "round": 4,
+        "schedule_hash_prefix": "85c3f7bcd4f9049c",
+        "total_cost": 424.235717,
+        "unserved_kwh": 10.080744,
+        "violations": 0
+      },
+      "expected": {
+        "carbon_cap_kg": 1000.0,
+        "carbon_kg": 982.361658,
+        "island_grid_sum_kw": 0.0,
+        "resume_hash_match": true,
+        "round": 4,
+        "schedule_hash_prefix": "85c3f7bcd4f9049c",
+        "total_cost": 424.235717,
+        "unserved_kwh": 10.080744,
+        "violations": 0
+      },
+      "match": true
+    }
+  },
+  "dag_acyclic": true,
+  "milestones": [
+    "M1",
+    "M2",
+    "M3",
+    "M4"
+  ],
+  "problems": [],
+  "trace_rows": 4,
+  "verdict": "pass"
+}

@@ -1,0 +1,13 @@
+{
+  "expected": {
+    "dr_kwh": 80.0,
+    "migrated_tariff_version": 3,
+    "migration_idempotent": true,
+    "required_reserve_kw": 12.798489,
+    "round": 2,
+    "total_cost": 302.697254,
+    "violations": 0
+  },
+  "milestone": "m2",
+  "title": "R2 demand response and spinning reserve, config migration v1 to v3"
+}

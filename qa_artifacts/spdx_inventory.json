@@ -1,0 +1,114 @@
+{
+  "copyleft_dependencies": [],
+  "import_sites": {
+    "argparse": [
+      "qa_artifacts/run_model_trial.py"
+    ],
+    "ast": [
+      "qa_artifacts/spdx_scan.py"
+    ],
+    "copy": [
+      "tests/test_loadshift.py"
+    ],
+    "datetime": [
+      "qa_artifacts/run_model_trial.py"
+    ],
+    "hashlib": [
+      "workspace/loadshift.py"
+    ],
+    "importlib": [
+      "qa_artifacts/run_milestones.py",
+      "qa_artifacts/run_mutants.py",
+      "qa_artifacts/run_negative_controls.py"
+    ],
+    "json": [
+      "qa_artifacts/run_milestones.py",
+      "qa_artifacts/run_model_trial.py",
+      "qa_artifacts/run_mutants.py",
+      "qa_artifacts/spdx_scan.py",
+      "workspace/loadshift.py"
+    ],
+    "loadshift": [
+      "tests/test_loadshift.py"
+    ],
+    "math": [
+      "workspace/loadshift.py"
+    ],
+    "os": [
+      "qa_artifacts/run_milestones.py",
+      "qa_artifacts/run_model_trial.py",
+      "qa_artifacts/run_mutants.py",
+      "qa_artifacts/run_negative_controls.py",
+      "qa_artifacts/spdx_scan.py",
+      "solution/apply_patch.py",
+      "tests/test_anti_cheat.py",
+      "tests/test_loadshift.py"
+    ],
+    "random": [
+      "workspace/loadshift.py"
+    ],
+    "re": [
+      "qa_artifacts/run_model_trial.py",
+      "solution/apply_patch.py",
+      "tests/test_anti_cheat.py"
+    ],
+    "shutil": [
+      "qa_artifacts/run_milestones.py",
+      "qa_artifacts/run_model_trial.py",
+      "qa_artifacts/run_mutants.py",
+      "qa_artifacts/run_negative_controls.py"
+    ],
+    "subprocess": [
+      "qa_artifacts/run_model_trial.py",
+      "qa_artifacts/run_mutants.py",
+      "qa_artifacts/run_negative_controls.py"
+    ],
+    "sys": [
+      "qa_artifacts/run_milestones.py",
+      "qa_artifacts/run_model_trial.py",
+      "qa_artifacts/run_mutants.py",
+      "qa_artifacts/run_negative_controls.py",
+      "qa_artifacts/spdx_scan.py",
+      "solution/apply_patch.py",
+      "tests/test_loadshift.py"
+    ],
+    "tempfile": [
+      "qa_artifacts/run_milestones.py",
+      "qa_artifacts/run_model_trial.py",
+      "qa_artifacts/run_mutants.py",
+      "qa_artifacts/run_negative_controls.py"
+    ],
+    "time": [
+      "qa_artifacts/run_model_trial.py",
+      "qa_artifacts/run_mutants.py"
+    ],
+    "unittest": [
+      "tests/test_anti_cheat.py",
+      "tests/test_loadshift.py"
+    ]
+  },
+  "license": "MIT",
+  "problems": [],
+  "stdlib_modules": [
+    "argparse",
+    "ast",
+    "copy",
+    "datetime",
+    "hashlib",
+    "importlib",
+    "json",
+    "loadshift",
+    "math",
+    "os",
+    "random",
+    "re",
+    "shutil",
+    "subprocess",
+    "sys",
+    "tempfile",
+    "time",
+    "unittest"
+  ],
+  "third_party_dependencies": [],
+  "verdict": "pass"
+}

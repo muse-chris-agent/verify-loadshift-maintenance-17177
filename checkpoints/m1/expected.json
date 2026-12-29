@@ -1,0 +1,13 @@
+{
+  "expected": {
+    "peak_grid_kw": 101.512576,
+    "round": 1,
+    "seed": 7,
+    "soc_max": 0.933333,
+    "soc_min": 0.1,
+    "total_cost": 312.395312,
+    "violations": 0
+  },
+  "milestone": "m1",
+  "title": "R1 baseline: scenario fixtures, tariff v1, peak shaving and storage arbitrage"
+}

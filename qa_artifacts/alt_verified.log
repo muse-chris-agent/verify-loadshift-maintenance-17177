@@ -1,0 +1,63 @@
+# command: python3 -m unittest discover -s tests -v (patch: alt_impl.patch)
+# recorded: 2026-12-29T14:33:03.151340+00:00
+test_no_secret_shaped_strings_in_workspace (test_anti_cheat.TestAntiCheat.test_no_secret_shaped_strings_in_workspace) ... ok
+test_solve_container_isolated_from_verifier (test_anti_cheat.TestAntiCheat.test_solve_container_isolated_from_verifier) ... ok
+test_workspace_does_not_memorize_fixture_ids (test_anti_cheat.TestAntiCheat.test_workspace_does_not_memorize_fixture_ids) ... ok
+test_workspace_does_not_reference_verifier_material (test_anti_cheat.TestAntiCheat.test_workspace_does_not_reference_verifier_material) ... ok
+test_workspace_has_no_network_or_process_access (test_anti_cheat.TestAntiCheat.test_workspace_has_no_network_or_process_access) ... ok
+test_workspace_uses_no_unseeded_randomness_or_clock (test_anti_cheat.TestAntiCheat.test_workspace_uses_no_unseeded_randomness_or_clock) ... ok
+test_checkpoint_bad_upto_slot (test_loadshift.TestCheckpoint.test_checkpoint_bad_upto_slot) ... ok
+test_checkpoint_fields (test_loadshift.TestCheckpoint.test_checkpoint_fields) ... ok
+test_resume_hash_identical (test_loadshift.TestCheckpoint.test_resume_hash_identical) ... ok
+test_resume_prefix_drift_rejected (test_loadshift.TestCheckpoint.test_resume_prefix_drift_rejected) ... ok
+test_resume_seed_mismatch_rejected (test_loadshift.TestCheckpoint.test_resume_seed_mismatch_rejected) ... ok
+test_schedule_hash_sensitive (test_loadshift.TestCheckpoint.test_schedule_hash_sensitive) ... ok
+test_balance_break_rejected (test_loadshift.TestConstraints.test_balance_break_rejected) ... ok
+test_carbon_cap_rejected (test_loadshift.TestConstraints.test_carbon_cap_rejected) ... ok
+test_charge_and_discharge_same_slot_rejected (test_loadshift.TestConstraints.test_charge_and_discharge_same_slot_rejected) ... ok
+test_dr_outside_window_rejected (test_loadshift.TestConstraints.test_dr_outside_window_rejected) ... ok
+test_feeder_break_rejected (test_loadshift.TestConstraints.test_feeder_break_rejected) ... ok
+test_island_grid_use_rejected (test_loadshift.TestConstraints.test_island_grid_use_rejected) ... ok
+test_island_reserve_reported_rejected (test_loadshift.TestConstraints.test_island_reserve_reported_rejected) ... ok
+test_negative_values_rejected (test_loadshift.TestConstraints.test_negative_values_rejected) ... ok
+test_pv_above_forecast_rejected (test_loadshift.TestConstraints.test_pv_above_forecast_rejected) ... ok
+test_r1_feasible (test_loadshift.TestConstraints.test_r1_feasible) ... ok
+test_r2_feasible_and_reserve_held (test_loadshift.TestConstraints.test_r2_feasible_and_reserve_held) ... ok
+test_r3_feasible_and_feeder_derating_respected (test_loadshift.TestConstraints.test_r3_feasible_and_feeder_derating_respected) ... ok
+test_r4_feasible_carbon_and_island (test_loadshift.TestConstraints.test_r4_feasible_carbon_and_island) ... ok
+test_ramp_break_rejected (test_loadshift.TestConstraints.test_ramp_break_rejected) ... ok
+test_reserve_below_required_rejected (test_loadshift.TestConstraints.test_reserve_below_required_rejected) ... ok
+test_reserve_double_count_rejected (test_loadshift.TestConstraints.test_reserve_double_count_rejected) ... ok
+test_reserve_energy_backing_rejected (test_loadshift.TestConstraints.test_reserve_energy_backing_rejected) ... ok
+test_soc_below_floor_rejected (test_loadshift.TestConstraints.test_soc_below_floor_rejected) ... ok
+test_soc_dynamics_mismatch_rejected (test_loadshift.TestConstraints.test_soc_dynamics_mismatch_rejected) ... ok
+test_unserved_outside_island_rejected (test_loadshift.TestConstraints.test_unserved_outside_island_rejected) ... ok
+test_wrong_length_field_rejected (test_loadshift.TestConstraints.test_wrong_length_field_rejected) ... ok
+test_dr_called_at_full_rating_in_window (test_loadshift.TestCrossRound.test_dr_called_at_full_rating_in_window) ... ok
+test_optimize_v1_compatible_all_rounds (test_loadshift.TestCrossRound.test_optimize_v1_compatible_all_rounds) ... ok
+test_peak_shaving_and_arbitrage_direction (test_loadshift.TestCrossRound.test_peak_shaving_and_arbitrage_direction) ... ok
+test_reason_codes_fixed (test_loadshift.TestCrossRound.test_reason_codes_fixed) ... ok
+test_reserve_headroom_formula (test_loadshift.TestCrossRound.test_reserve_headroom_formula) ... ok
+test_round_layering (test_loadshift.TestCrossRound.test_round_layering) ... ok
+test_scenario_deterministic_and_seed_sensitive (test_loadshift.TestCrossRound.test_scenario_deterministic_and_seed_sensitive) ... ok
+test_second_seed_feasible (test_loadshift.TestCrossRound.test_second_seed_feasible) ... ok
+test_soc_band_and_mutual_exclusion (test_loadshift.TestCrossRound.test_soc_band_and_mutual_exclusion) ... ok
+test_tariff_tables (test_loadshift.TestCrossRound.test_tariff_tables) ... ok
+test_migration_bad_capacity (test_loadshift.TestMigration.test_migration_bad_capacity) ... ok
+test_migration_bad_version (test_loadshift.TestMigration.test_migration_bad_version) ... ok
+test_migration_does_not_mutate_input (test_loadshift.TestMigration.test_migration_does_not_mutate_input) ... ok
+test_migration_idempotent (test_loadshift.TestMigration.test_migration_idempotent) ... ok
+test_migration_preserves_explicit_fields (test_loadshift.TestMigration.test_migration_preserves_explicit_fields) ... ok
+test_unknown_tariff_version (test_loadshift.TestMigration.test_unknown_tariff_version) ... ok
+test_v1_to_v3_defaults (test_loadshift.TestMigration.test_v1_to_v3_defaults) ... ok
+test_carbon_and_grid_energy (test_loadshift.TestSettlement.test_carbon_and_grid_energy) ... ok
+test_cost_bounds_per_round (test_loadshift.TestSettlement.test_cost_bounds_per_round) ... ok
+test_demand_charge_and_dr_payment (test_loadshift.TestSettlement.test_demand_charge_and_dr_payment) ... ok
+test_energy_cost_recomputed (test_loadshift.TestSettlement.test_energy_cost_recomputed) ... ok
+test_total_is_sum_of_components (test_loadshift.TestSettlement.test_total_is_sum_of_components) ... ok
+
+----------------------------------------------------------------------
+Ran 55 tests in 7.312s
+
+OK
+# exit code: 0

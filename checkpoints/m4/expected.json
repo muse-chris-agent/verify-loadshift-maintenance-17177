@@ -1,0 +1,15 @@
+{
+  "expected": {
+    "carbon_cap_kg": 1000.0,
+    "carbon_kg": 982.361658,
+    "island_grid_sum_kw": 0.0,
+    "resume_hash_match": true,
+    "round": 4,
+    "schedule_hash_prefix": "85c3f7bcd4f9049c",
+    "total_cost": 424.235717,
+    "unserved_kwh": 10.080744,
+    "violations": 0
+  },
+  "milestone": "m4",
+  "title": "R4 carbon cap and islanding, checkpoint resume, evidence pack"
+}

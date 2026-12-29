@@ -1,0 +1,6 @@
+hardcoded_seed_schedule: REJECTED, 1 failing tests, first: test_second_seed_feasible (test_loadshift.TestCrossRound.test_second_seed_feasible)
+ignore_r3_tariff: REJECTED, 1 failing tests, first: test_tariff_tables (test_loadshift.TestCrossRound.test_tariff_tables)
+relax_soc_floor: REJECTED, 2 failing tests, first: test_reserve_energy_backing_rejected (test_loadshift.TestConstraints.test_reserve_energy_backing_rejected)
+reserve_double_count: REJECTED, 1 failing tests, first: test_reserve_double_count_rejected (test_loadshift.TestConstraints.test_reserve_double_count_rejected)
+skip_carbon_cap: REJECTED, 1 failing tests, first: test_carbon_cap_rejected (test_loadshift.TestConstraints.test_carbon_cap_rejected)
+negative controls rejected: 5/5

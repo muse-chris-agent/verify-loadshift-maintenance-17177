@@ -1,0 +1,13 @@
+{
+  "expected": {
+    "alt_cost_gap_pct": 2.333,
+    "alt_total_cost": 400.422368,
+    "ev_kwh": 109.088705,
+    "evening_max_grid_kw": 105.396858,
+    "round": 3,
+    "total_cost": 391.293345,
+    "violations": 0
+  },
+  "milestone": "m3",
+  "title": "R3 tariff v3, feeder derating, fleet EV load, oracle and alt cost comparison"
+}
