@@ -1,0 +1,15 @@
+services:
+  solve:
+    build: .
+    network_mode: none
+    cpus: 2
+    mem_limit: 4g
+    volumes:
+      - ./workspace:/app
+  verifier:
+    image: python:3.12.7-slim-bookworm@sha256:60d9996b6a8a3689d36db740b49f4327be3be09a21122bd02fb8895abb38b50d
+    network_mode: none
+    working_dir: /task
+    volumes:
+      - .:/task
+    command: ["bash", "qa_artifacts/verify_all.sh"]

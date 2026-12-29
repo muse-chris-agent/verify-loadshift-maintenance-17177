@@ -1,0 +1,22 @@
+id: loadshift-maintenance-17177
+title: Energy dispatch multi-round maintenance
+category: B4
+difficulty: expert
+description: Maintain a 96 slot microgrid scheduler across four evolution rounds, peak shaving and storage arbitrage, demand response and spinning reserve without double counting, tariff v3 with feeder derating and fleet EV load plus idempotent config migration, and a carbon cap with islanded supply.
+instruction: instruction.md
+workspace: workspace
+entrypoint: loadshift.py
+timeout_seconds: 7200
+resources:
+  cpu: 2
+  memory_mb: 4096
+  network: none
+verifier:
+  command: python3 -m unittest discover -s tests -v
+  tests: tests/
+solution:
+  command: bash solution/solve.sh
+  reference_patch: solution/reference.patch
+  alt_patch: solution/alt_impl.patch
+milestones: milestones/DAG.json
+license: MIT
