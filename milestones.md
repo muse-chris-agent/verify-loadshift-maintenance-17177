@@ -8,8 +8,8 @@ checkpoints/mN with expected.json values recomputed by
 qa_artifacts/run_milestones.py against the reference implementation
 in an isolated copy. The trace log milestones/trace.jsonl records a
 timestamp per milestone and wait_ms as the interval since the
-previous milestone; token counts are null because they are unknown,
-not estimated.
+previous milestone (0 for M1); token counts were not recorded
+and are recorded as 0 per schema, not estimated.
 
 ## M1: R1 baseline
 

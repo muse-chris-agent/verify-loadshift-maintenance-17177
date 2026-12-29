@@ -92,6 +92,18 @@ def check_trace():
             for field in required:
                 if field not in row:
                     problems.append("trace line %d lacks %s" % (number, field))
+            wait = row.get("wait_ms")
+            if not isinstance(wait, (int, float)) or isinstance(wait, bool) or wait < 0:
+                problems.append("trace line %d wait_ms not a non-negative number" % number)
+            for field in ("input_tokens", "output_tokens"):
+                value = row.get(field)
+                if not isinstance(value, int) or isinstance(value, bool) or value < 0:
+                    problems.append(
+                        "trace line %d %s not a non-negative integer" % (number, field))
+            if not isinstance(row.get("timestamp"), str) or not row.get("timestamp"):
+                problems.append("trace line %d timestamp missing" % number)
+            if not isinstance(row.get("milestone_id"), str) or not row.get("milestone_id"):
+                problems.append("trace line %d milestone_id missing" % number)
     seen = sorted(row["milestone_id"] for row in rows)
     if seen != ["M1", "M2", "M3", "M4"]:
         problems.append("trace does not cover M1 to M4 exactly")
