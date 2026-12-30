@@ -136,7 +136,7 @@ class ScheduleDb:
             return []
         rows = self._read("table list", [(
             "SELECT table_name FROM information_schema.tables "
-            "WHERE table_schema = 'loadshift' ORDER BY table_name",
+            "WHERE table_schema = 'public' ORDER BY table_name",
             (),
         )])[0]
         return [row[0] for row in rows]
@@ -145,7 +145,7 @@ class ScheduleDb:
         if not self.configured:
             return 0
         rows = self._read("run count", [(
-            "SELECT COUNT(*) FROM loadshift.scenario_runs", ())])[0]
+            "SELECT COUNT(*) FROM scenario_runs", ())])[0]
         return int(rows[0][0]) if rows else 0
 
     def persist_run(self, scenario, schedule, settlement,
@@ -166,7 +166,7 @@ class ScheduleDb:
                 try:
                     with self._cursor(conn) as cursor:
                         cursor.execute(
-                            "INSERT INTO loadshift.scenario_runs "
+                            "INSERT INTO scenario_runs "
                             "(seed, round_no, tariff_version, "
                             "carbon_cap_kg) VALUES (%s, %s, %s, %s) "
                             "ON CONFLICT (seed, round_no) DO UPDATE SET "
@@ -179,7 +179,7 @@ class ScheduleDb:
                         )
                         run_id = int(cursor.fetchone()[0])
                         slot_sql = (
-                            "INSERT INTO loadshift.schedule_slots "
+                            "INSERT INTO schedule_slots "
                             "(run_id, slot, grid_kw, pv_used_kw, "
                             "charge_kw, discharge_kw, dr_kw, "
                             "unserved_kw, reserve_kw, soc) VALUES "
@@ -207,7 +207,7 @@ class ScheduleDb:
                                 schedule["soc"][slot],
                             ))
                         cursor.execute(
-                            "INSERT INTO loadshift.settlements "
+                            "INSERT INTO settlements "
                             "(run_id, energy_cost, dr_payment, "
                             "degradation_cost, unserved_kwh, "
                             "unserved_cost, peak_grid_kw, "
@@ -234,7 +234,7 @@ class ScheduleDb:
                         )
                         if snapshot is not None:
                             cursor.execute(
-                                "INSERT INTO loadshift.snapshots "
+                                "INSERT INTO snapshots "
                                 "(run_id, upto_slot, soc_at_snapshot, "
                                 "prefix_hash, full_hash) VALUES "
                                 "(%s, %s, %s, %s, %s) ON CONFLICT "
@@ -261,21 +261,21 @@ class ScheduleDb:
             return None
         head, slots, settle_rows = self._read("load run", [
             ("SELECT run_id, seed, round_no, tariff_version, "
-             "carbon_cap_kg FROM loadshift.scenario_runs "
+             "carbon_cap_kg FROM scenario_runs "
              "WHERE seed = %s AND round_no = %s",
              (int(seed), int(round_no))),
             ("SELECT s.slot, s.grid_kw, s.pv_used_kw, s.charge_kw, "
              "s.discharge_kw, s.dr_kw, s.unserved_kw, s.reserve_kw, "
-             "s.soc FROM loadshift.schedule_slots s "
-             "JOIN loadshift.scenario_runs r ON r.run_id = s.run_id "
+             "s.soc FROM schedule_slots s "
+             "JOIN scenario_runs r ON r.run_id = s.run_id "
              "WHERE r.seed = %s AND r.round_no = %s ORDER BY s.slot",
              (int(seed), int(round_no))),
             ("SELECT st.energy_cost, st.dr_payment, "
              "st.degradation_cost, st.unserved_kwh, st.unserved_cost, "
              "st.peak_grid_kw, st.demand_charge, st.grid_kwh, "
              "st.carbon_kg, st.total_cost, st.schedule_hash "
-             "FROM loadshift.settlements st "
-             "JOIN loadshift.scenario_runs r ON r.run_id = st.run_id "
+             "FROM settlements st "
+             "JOIN scenario_runs r ON r.run_id = st.run_id "
              "WHERE r.seed = %s AND r.round_no = %s",
              (int(seed), int(round_no))),
         ])

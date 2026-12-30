@@ -4,9 +4,7 @@
 -- operator side record of scenarios, schedules, settlements,
 -- and snapshots written by the api service through pg8000.
 
-CREATE SCHEMA IF NOT EXISTS loadshift;
-
-CREATE TABLE IF NOT EXISTS loadshift.scenario_runs (
+CREATE TABLE IF NOT EXISTS scenario_runs (
     run_id        BIGSERIAL PRIMARY KEY,
     seed          INTEGER NOT NULL,
     round_no      INTEGER NOT NULL CHECK (round_no BETWEEN 1 AND 4),
@@ -16,9 +14,9 @@ CREATE TABLE IF NOT EXISTS loadshift.scenario_runs (
     UNIQUE (seed, round_no)
 );
 
-CREATE TABLE IF NOT EXISTS loadshift.schedule_slots (
+CREATE TABLE IF NOT EXISTS schedule_slots (
     run_id        BIGINT NOT NULL
-                  REFERENCES loadshift.scenario_runs (run_id)
+                  REFERENCES scenario_runs (run_id)
                   ON DELETE CASCADE,
     slot          INTEGER NOT NULL CHECK (slot BETWEEN 0 AND 95),
     grid_kw       NUMERIC(12, 6) NOT NULL,
@@ -32,9 +30,9 @@ CREATE TABLE IF NOT EXISTS loadshift.schedule_slots (
     PRIMARY KEY (run_id, slot)
 );
 
-CREATE TABLE IF NOT EXISTS loadshift.settlements (
+CREATE TABLE IF NOT EXISTS settlements (
     run_id            BIGINT PRIMARY KEY
-                      REFERENCES loadshift.scenario_runs (run_id)
+                      REFERENCES scenario_runs (run_id)
                       ON DELETE CASCADE,
     energy_cost       NUMERIC(14, 6) NOT NULL,
     dr_payment        NUMERIC(14, 6) NOT NULL,
@@ -49,10 +47,10 @@ CREATE TABLE IF NOT EXISTS loadshift.settlements (
     schedule_hash     CHAR(64) NOT NULL
 );
 
-CREATE TABLE IF NOT EXISTS loadshift.snapshots (
+CREATE TABLE IF NOT EXISTS snapshots (
     snapshot_id       BIGSERIAL PRIMARY KEY,
     run_id            BIGINT NOT NULL
-                      REFERENCES loadshift.scenario_runs (run_id)
+                      REFERENCES scenario_runs (run_id)
                       ON DELETE CASCADE,
     upto_slot         INTEGER NOT NULL CHECK (upto_slot BETWEEN 1 AND 96),
     soc_at_snapshot   NUMERIC(9, 6) NOT NULL,
@@ -63,11 +61,11 @@ CREATE TABLE IF NOT EXISTS loadshift.snapshots (
 );
 
 CREATE INDEX IF NOT EXISTS schedule_slots_grid_idx
-    ON loadshift.schedule_slots (grid_kw DESC);
+    ON schedule_slots (grid_kw DESC);
 
 CREATE INDEX IF NOT EXISTS snapshots_run_idx
-    ON loadshift.snapshots (run_id, upto_slot);
+    ON snapshots (run_id, upto_slot);
 
-INSERT INTO loadshift.scenario_runs (seed, round_no, tariff_version, carbon_cap_kg)
+INSERT INTO scenario_runs (seed, round_no, tariff_version, carbon_cap_kg)
 VALUES (7, 1, 1, NULL), (7, 2, 1, NULL), (7, 3, 3, NULL), (7, 4, 3, 1000.000)
 ON CONFLICT (seed, round_no) DO NOTHING;

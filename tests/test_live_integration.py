@@ -131,7 +131,7 @@ class LiveIntegrationTests(unittest.TestCase):
         with self.pg_cursor() as cursor:
             cursor.execute(
                 "SELECT table_name FROM information_schema.tables "
-                "WHERE table_schema = 'loadshift'")
+                "WHERE table_schema = 'public'")
             tables = {row[0] for row in cursor.fetchall()}
             self.assertTrue({
                 "scenario_runs", "schedule_slots", "settlements",
@@ -139,7 +139,7 @@ class LiveIntegrationTests(unittest.TestCase):
             }.issubset(tables))
             cursor.execute(
                 "SELECT column_name FROM information_schema.columns "
-                "WHERE table_schema = 'loadshift' "
+                "WHERE table_schema = 'public' "
                 "AND table_name = 'schedule_slots'")
             columns = {row[0] for row in cursor.fetchall()}
             self.assertTrue({
@@ -149,7 +149,7 @@ class LiveIntegrationTests(unittest.TestCase):
             }.issubset(columns))
             cursor.execute(
                 "SELECT run_id, tariff_version, carbon_cap_kg "
-                "FROM loadshift.scenario_runs "
+                "FROM scenario_runs "
                 "WHERE seed = %s AND round_no = %s",
                 (self.seed, self.round_no))
             run_row = cursor.fetchone()
@@ -159,7 +159,7 @@ class LiveIntegrationTests(unittest.TestCase):
             self.assertEqual(float(Decimal(str(run_row[2]))), 1000.0)
             cursor.execute(
                 "SELECT COUNT(*), MIN(slot), MAX(slot), "
-                "SUM(grid_kw) FROM loadshift.schedule_slots "
+                "SUM(grid_kw) FROM schedule_slots "
                 "WHERE run_id = %s", (run_id,))
             slot_row = cursor.fetchone()
             self.assertEqual(int(slot_row[0]), 96)
@@ -167,13 +167,13 @@ class LiveIntegrationTests(unittest.TestCase):
             self.assertEqual(int(slot_row[2]), 95)
             self.assertGreater(float(Decimal(str(slot_row[3]))), 0.0)
             cursor.execute(
-                "SELECT COUNT(*) FROM loadshift.schedule_slots "
+                "SELECT COUNT(*) FROM schedule_slots "
                 "WHERE run_id = %s AND slot BETWEEN 60 AND 63 "
                 "AND grid_kw <> 0", (run_id,))
             self.assertEqual(int(cursor.fetchone()[0]), 0)
             cursor.execute(
                 "SELECT total_cost, carbon_kg, schedule_hash "
-                "FROM loadshift.settlements WHERE run_id = %s",
+                "FROM settlements WHERE run_id = %s",
                 (run_id,))
             settle_row = cursor.fetchone()
             self.assertIsNotNone(settle_row)
@@ -182,7 +182,7 @@ class LiveIntegrationTests(unittest.TestCase):
                 record["settlement"]["total_cost"], places=4)
             self.assertEqual(settle_row[2], digest)
             cursor.execute(
-                "SELECT COUNT(*) FROM loadshift.snapshots "
+                "SELECT COUNT(*) FROM snapshots "
                 "WHERE run_id = %s AND upto_slot = 48", (run_id,))
             self.assertGreaterEqual(int(cursor.fetchone()[0]), 1)
 
