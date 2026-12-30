@@ -1,203 +1,52 @@
 {
-  "copyleft_dependencies": [],
-  "import_sites": {
-    "argparse": [
-      "qa_artifacts/run_model_trial.py"
-    ],
-    "ast": [
-      "qa_artifacts/spdx_scan.py"
-    ],
-    "copy": [
-      "tests/test_loadshift.py",
-      "tests/test_loadshift_extended.py"
-    ],
-    "datetime": [
-      "qa_artifacts/run_model_trial.py"
-    ],
-    "hashlib": [
-      "workspace/ls_checkpoint.py"
-    ],
-    "importlib": [
-      "qa_artifacts/run_milestones.py",
-      "qa_artifacts/run_mutants.py",
-      "qa_artifacts/run_negative_controls.py"
-    ],
-    "json": [
-      "checkpoints/m1/check_m1.py",
-      "checkpoints/m2/check_m2.py",
-      "checkpoints/m3/check_m3.py",
-      "checkpoints/m4/check_m4.py",
-      "qa_artifacts/run_milestones.py",
-      "qa_artifacts/run_model_trial.py",
-      "qa_artifacts/run_mutants.py",
-      "qa_artifacts/spdx_scan.py",
-      "workspace/ls_checkpoint.py"
-    ],
-    "loadshift": [
-      "checkpoints/m1/check_m1.py",
-      "checkpoints/m2/check_m2.py",
-      "checkpoints/m3/check_m3.py",
-      "checkpoints/m4/check_m4.py",
-      "tests/test_loadshift.py",
-      "tests/test_loadshift_extended.py"
-    ],
-    "ls_carbon": [
-      "tests/test_loadshift_extended.py"
-    ],
-    "ls_checkpoint": [
-      "workspace/loadshift.py"
-    ],
-    "ls_config": [
-      "workspace/loadshift.py",
-      "workspace/ls_optimizer.py",
-      "workspace/ls_settlement.py",
-      "workspace/ls_validation.py"
-    ],
-    "ls_constants": [
-      "workspace/loadshift.py",
-      "workspace/ls_carbon.py",
-      "workspace/ls_checkpoint.py",
-      "workspace/ls_diagnostics.py",
-      "workspace/ls_feeder.py",
-      "workspace/ls_fleet.py",
-      "workspace/ls_optimizer.py",
-      "workspace/ls_profiles.py",
-      "workspace/ls_reporting.py",
-      "workspace/ls_reserve.py",
-      "workspace/ls_scenario.py",
-      "workspace/ls_settlement.py",
-      "workspace/ls_storage.py",
-      "workspace/ls_tariff.py",
-      "workspace/ls_validation.py"
-    ],
-    "ls_diagnostics": [
-      "tests/test_loadshift_extended.py"
-    ],
-    "ls_feeder": [
-      "tests/test_loadshift_extended.py"
-    ],
-    "ls_fleet": [
-      "tests/test_loadshift_extended.py"
-    ],
-    "ls_optimizer": [
-      "workspace/loadshift.py",
-      "workspace/ls_checkpoint.py"
-    ],
-    "ls_profiles": [
-      "tests/test_loadshift_extended.py"
-    ],
-    "ls_reporting": [
-      "tests/test_loadshift_extended.py",
-      "workspace/loadshift.py"
-    ],
-    "ls_reserve": [
-      "workspace/loadshift.py",
-      "workspace/ls_diagnostics.py",
-      "workspace/ls_optimizer.py"
-    ],
-    "ls_scenario": [
-      "workspace/loadshift.py"
-    ],
-    "ls_settlement": [
-      "workspace/loadshift.py"
-    ],
-    "ls_storage": [
-      "tests/test_loadshift_extended.py",
-      "workspace/ls_diagnostics.py"
-    ],
-    "ls_tariff": [
-      "tests/test_loadshift_extended.py",
-      "workspace/loadshift.py",
-      "workspace/ls_settlement.py"
-    ],
-    "ls_validation": [
-      "workspace/loadshift.py"
-    ],
-    "math": [
-      "workspace/ls_profiles.py",
-      "workspace/ls_scenario.py"
-    ],
-    "os": [
-      "checkpoints/m1/check_m1.py",
-      "checkpoints/m2/check_m2.py",
-      "checkpoints/m3/check_m3.py",
-      "checkpoints/m4/check_m4.py",
-      "qa_artifacts/run_milestones.py",
-      "qa_artifacts/run_model_trial.py",
-      "qa_artifacts/run_mutants.py",
-      "qa_artifacts/run_negative_controls.py",
-      "qa_artifacts/spdx_scan.py",
-      "solution/apply_patch.py",
-      "tests/test_anti_cheat.py",
-      "tests/test_loadshift.py",
-      "tests/test_loadshift_extended.py",
-      "workspace/loadshift.py"
-    ],
-    "random": [
-      "workspace/ls_scenario.py"
-    ],
-    "re": [
-      "qa_artifacts/run_model_trial.py",
-      "solution/apply_patch.py",
-      "tests/test_anti_cheat.py"
-    ],
-    "shutil": [
-      "qa_artifacts/run_milestones.py",
-      "qa_artifacts/run_model_trial.py",
-      "qa_artifacts/run_mutants.py",
-      "qa_artifacts/run_negative_controls.py"
-    ],
-    "subprocess": [
-      "qa_artifacts/run_model_trial.py",
-      "qa_artifacts/run_mutants.py",
-      "qa_artifacts/run_negative_controls.py"
-    ],
-    "sys": [
-      "checkpoints/m1/check_m1.py",
-      "checkpoints/m2/check_m2.py",
-      "checkpoints/m3/check_m3.py",
-      "checkpoints/m4/check_m4.py",
-      "qa_artifacts/run_milestones.py",
-      "qa_artifacts/run_model_trial.py",
-      "qa_artifacts/run_mutants.py",
-      "qa_artifacts/run_negative_controls.py",
-      "qa_artifacts/spdx_scan.py",
-      "solution/apply_patch.py",
-      "tests/test_loadshift.py",
-      "tests/test_loadshift_extended.py",
-      "workspace/loadshift.py"
-    ],
-    "tempfile": [
-      "qa_artifacts/run_milestones.py",
-      "qa_artifacts/run_model_trial.py",
-      "qa_artifacts/run_mutants.py",
-      "qa_artifacts/run_negative_controls.py"
-    ],
-    "time": [
-      "qa_artifacts/run_model_trial.py",
-      "qa_artifacts/run_mutants.py"
-    ],
-    "unittest": [
-      "tests/test_anti_cheat.py",
-      "tests/test_loadshift.py",
-      "tests/test_loadshift_extended.py"
-    ]
-  },
-  "license": "MIT",
-  "problems": [],
-  "stdlib_modules": [
+  "version": "v3.0.0",
+  "python": "3.12",
+  "runtime_dependencies": [
+    {
+      "name": "asn1crypto",
+      "version": "1.5.1"
+    },
+    {
+      "name": "pg8000",
+      "version": "1.31.2"
+    },
+    {
+      "name": "python-dateutil",
+      "version": "4.0.0"
+    },
+    {
+      "name": "redis",
+      "version": "5.2.1"
+    },
+    {
+      "name": "scramp",
+      "version": "1.5.0"
+    },
+    {
+      "name": "tzdata",
+      "version": "2026.6"
+    }
+  ],
+  "imports_found": [
     "argparse",
     "ast",
+    "contextlib",
     "copy",
-    "datetime",
+    "decimal",
     "hashlib",
+    "http",
     "importlib",
+    "io",
     "json",
     "loadshift",
+    "ls_api",
+    "ls_cache",
     "ls_carbon",
     "ls_checkpoint",
+    "ls_cli",
     "ls_config",
     "ls_constants",
+    "ls_db",
     "ls_diagnostics",
     "ls_feeder",
     "ls_fleet",
@@ -206,21 +55,105 @@
     "ls_reporting",
     "ls_reserve",
     "ls_scenario",
+    "ls_service_config",
     "ls_settlement",
     "ls_storage",
     "ls_tariff",
     "ls_validation",
     "math",
     "os",
+    "pathlib",
+    "pg8000",
     "random",
     "re",
+    "redis",
     "shutil",
+    "socket",
     "subprocess",
     "sys",
     "tempfile",
+    "threading",
     "time",
-    "unittest"
+    "unittest",
+    "urllib",
+    "uuid"
   ],
-  "third_party_dependencies": [],
-  "verdict": "pass"
+  "third_party_imports": [
+    "pg8000",
+    "redis"
+  ],
+  "dependencies": [
+    {
+      "name": "this task code and fixtures",
+      "version": "v3.0.0",
+      "spdx": "MIT",
+      "kind": "task"
+    },
+    {
+      "name": "Python standard library",
+      "version": "3.12",
+      "spdx": "PSF-2.0",
+      "kind": "runtime"
+    },
+    {
+      "name": "pg8000",
+      "version": "1.31.2",
+      "spdx": "BSD-3-Clause",
+      "kind": "direct"
+    },
+    {
+      "name": "redis",
+      "version": "5.2.1",
+      "spdx": "MIT",
+      "kind": "direct"
+    },
+    {
+      "name": "python-dateutil",
+      "version": "4.0.0",
+      "spdx": "BSD-3-Clause",
+      "kind": "transitive"
+    },
+    {
+      "name": "scramp",
+      "version": "1.5.0",
+      "spdx": "MIT-0",
+      "kind": "transitive"
+    },
+    {
+      "name": "asn1crypto",
+      "version": "1.5.1",
+      "spdx": "MIT",
+      "kind": "transitive"
+    },
+    {
+      "name": "tzdata",
+      "version": "2026.6",
+      "spdx": "Apache-2.0",
+      "kind": "transitive"
+    },
+    {
+      "name": "python:3.12.7-slim-bookworm (container base)",
+      "version": "3.12.7",
+      "spdx": "PSF-2.0",
+      "kind": "image"
+    },
+    {
+      "name": "postgres:16.4-alpine (compose database)",
+      "version": "16.4",
+      "spdx": "PostgreSQL",
+      "kind": "image"
+    },
+    {
+      "name": "redis:7.2-alpine (compose cache)",
+      "version": "7.2",
+      "spdx": "BSD-3-Clause",
+      "kind": "image"
+    }
+  ],
+  "banned_license_dependencies": [],
+  "image_pins": [
+    "python:3.12.7-slim-bookworm",
+    "postgres:16.4-alpine",
+    "redis:7.2-alpine"
+  ]
 }

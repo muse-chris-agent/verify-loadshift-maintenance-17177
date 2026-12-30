@@ -1,13 +1,16 @@
-# command: python3 -m unittest discover -s tests -v (patch: reference.patch)
-# recorded: 2026-12-30T14:30:47.053939+00:00
-test_no_secret_shaped_strings_in_workspace (test_anti_cheat.TestAntiCheat.test_no_secret_shaped_strings_in_workspace) ... ok
-test_solve_container_isolated_from_verifier (test_anti_cheat.TestAntiCheat.test_solve_container_isolated_from_verifier) ... ok
-test_workspace_does_not_memorize_fixture_ids (test_anti_cheat.TestAntiCheat.test_workspace_does_not_memorize_fixture_ids) ... ok
-test_workspace_does_not_reference_verifier_material (test_anti_cheat.TestAntiCheat.test_workspace_does_not_reference_verifier_material) ... ok
-test_workspace_has_no_network_or_process_access (test_anti_cheat.TestAntiCheat.test_workspace_has_no_network_or_process_access) ... ok
-test_workspace_uses_no_unseeded_randomness_or_clock (test_anti_cheat.TestAntiCheat.test_workspace_uses_no_unseeded_randomness_or_clock) ... ok
-test_compose_has_database_and_cache_services (test_anti_cheat.TestComposeLayout.test_compose_has_database_and_cache_services) ... ok
-test_dockerfile_packages_only_solver_workspace (test_anti_cheat.TestComposeLayout.test_dockerfile_packages_only_solver_workspace) ... ok
+test_import_whitelist_is_fair_and_complete (test_anti_cheat.TestAntiCheat.test_import_whitelist_is_fair_and_complete) ... ok
+test_main_entry_imports_every_module (test_anti_cheat.TestAntiCheat.test_main_entry_imports_every_module) ... ok
+test_no_banned_punctuation_in_workspace (test_anti_cheat.TestAntiCheat.test_no_banned_punctuation_in_workspace) ... ok
+test_no_dynamic_code_execution (test_anti_cheat.TestAntiCheat.test_no_dynamic_code_execution) ... ok
+test_no_hidden_directory_access (test_anti_cheat.TestAntiCheat.test_no_hidden_directory_access) ... ok
+test_no_memorized_fixture_ids (test_anti_cheat.TestAntiCheat.test_no_memorized_fixture_ids) ... ok
+test_no_secret_shaped_strings (test_anti_cheat.TestAntiCheat.test_no_secret_shaped_strings) ... ok
+test_no_unseeded_randomness_or_clock (test_anti_cheat.TestAntiCheat.test_no_unseeded_randomness_or_clock) ... ok
+test_real_driver_and_server_surface (test_anti_cheat.TestAntiCheat.test_real_driver_and_server_surface) ... ok
+test_starter_package_shape (test_anti_cheat.TestAntiCheat.test_starter_package_shape) ... ok
+test_checkpoint_scripts_when_present (test_anti_cheat.TestComposeLayout.test_checkpoint_scripts_when_present) ... ok
+test_repository_infrastructure_when_present (test_anti_cheat.TestComposeLayout.test_repository_infrastructure_when_present) ... ok
+test_live_postgres_redis_http_end_to_end (test_live_integration.LiveIntegrationTests.test_live_postgres_redis_http_end_to_end) ... skipped 'live infrastructure not configured'
 test_checkpoint_bad_upto_slot (test_loadshift.TestCheckpoint.test_checkpoint_bad_upto_slot) ... ok
 test_checkpoint_fields (test_loadshift.TestCheckpoint.test_checkpoint_fields) ... ok
 test_resume_hash_identical (test_loadshift.TestCheckpoint.test_resume_hash_identical) ... ok
@@ -80,8 +83,21 @@ test_band_slot_counts_sum_to_horizon (test_loadshift_extended.TestTariffCalendar
 test_cheapest_and_dearest_slots (test_loadshift_extended.TestTariffCalendar.test_cheapest_and_dearest_slots) ... ok
 test_tariff_summary_prices (test_loadshift_extended.TestTariffCalendar.test_tariff_summary_prices) ... ok
 test_weighted_price_of_flat_profile (test_loadshift_extended.TestTariffCalendar.test_weighted_price_of_flat_profile) ... ok
+test_health_and_catalog (test_service_modules.TestApiRoutes.test_health_and_catalog) ... ok
+test_optimize_then_read_run_from_cache (test_service_modules.TestApiRoutes.test_optimize_then_read_run_from_cache) ... ok
+test_validate_route (test_service_modules.TestApiRoutes.test_validate_route) ... ok
+test_memory_cache_round_trip (test_service_modules.TestCacheAndDbOffline.test_memory_cache_round_trip) ... ok
+test_unconfigured_database_adapter (test_service_modules.TestCacheAndDbOffline.test_unconfigured_database_adapter) ... ok
+test_environ_parsing (test_service_modules.TestServiceConfig.test_environ_parsing) ... ok
+test_unconfigured_parts_are_none (test_service_modules.TestServiceConfig.test_unconfigured_parts_are_none) ... ok
+test_cli_describe_config (test_service_modules.TestStackAndServe.test_cli_describe_config) ... ok
+test_serve_entrypoint_stays_up_and_answers_health (test_service_modules.TestStackAndServe.test_serve_entrypoint_stays_up_and_answers_health) ... /usr/lib/python3.12/unittest/case.py:589: ResourceWarning: unclosed file <_io.TextIOWrapper name=3 encoding='utf-8'>
+  if method() is not None:
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+ok
+test_stack_check_covers_every_module (test_service_modules.TestStackAndServe.test_stack_check_covers_every_module) ... ok
 
 ----------------------------------------------------------------------
-Ran 80 tests in 1.456s
+Ran 95 tests in 2.805s
 
-OK
+OK (skipped=1)

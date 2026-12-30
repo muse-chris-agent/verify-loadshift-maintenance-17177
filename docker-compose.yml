@@ -1,17 +1,10 @@
 services:
-  solve:
-    build: .
-    network_mode: none
-    cpus: 2
-    mem_limit: 4g
-    volumes:
-      - ./workspace:/app
   db:
-    image: postgres:16-alpine
+    image: postgres:16.4-alpine
     environment:
       POSTGRES_DB: loadshift
       POSTGRES_USER: loadshift
-      POSTGRES_HOST_AUTH_METHOD: trust
+      POSTGRES_PASSWORD: loadshift
     volumes:
       - ./db/init:/docker-entrypoint-initdb.d:ro
       - db_data:/var/lib/postgresql/data
@@ -19,31 +12,101 @@ services:
       - tasknet
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U loadshift -d loadshift"]
-      interval: 5s
-      timeout: 3s
-      retries: 12
+      interval: 2s
+      timeout: 2s
+      retries: 20
   cache:
     image: redis:7.2-alpine
-    command: ["redis-server", "--appendonly", "yes"]
-    volumes:
-      - cache_data:/data
+    command: ["redis-server", "--save", "", "--appendonly", "no"]
     networks:
       - tasknet
     healthcheck:
       test: ["CMD", "redis-cli", "ping"]
-      interval: 5s
-      timeout: 3s
-      retries: 12
-  verifier:
-    image: python:3.12.7-slim-bookworm@sha256:60d9996b6a8a3689d36db740b49f4327be3be09a21122bd02fb8895abb38b50d
-    network_mode: none
-    working_dir: /task
+      interval: 2s
+      timeout: 2s
+      retries: 20
+  api:
+    build: .
+    command: ["python3", "-B", "loadshift.py", "serve", "--host", "0.0.0.0", "--port", "8080"]
+    depends_on:
+      db:
+        condition: service_healthy
+      cache:
+        condition: service_healthy
+    environment:
+      PGHOST: db
+      PGPORT: "5432"
+      PGDATABASE: loadshift
+      PGUSER: loadshift
+      PGPASSWORD: loadshift
+      REDIS_HOST: cache
+      REDIS_PORT: "6379"
+      REDIS_DB: "0"
+      API_HOST: 0.0.0.0
+      API_PORT: "8080"
+      REQUIRE_LIVE_INFRA: "1"
+      PYTHONDONTWRITEBYTECODE: "1"
+      PYTHONUNBUFFERED: "1"
     volumes:
-      - .:/task
-    command: ["bash", "qa_artifacts/verify_all.sh"]
+      - ./workspace:/app
+      - ./db/init:/app/db/init:ro
+      - ./fixtures:/app/fixtures:ro
+      - ./instruction.md:/app/instruction.md:ro
+    healthcheck:
+      test: ["CMD", "python3", "-B", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8080/health', timeout=2).read()"]
+      interval: 2s
+      timeout: 3s
+      retries: 20
+    networks:
+      - tasknet
+  solve:
+    build: .
+    command: ["sleep", "infinity"]
+    network_mode: none
+    cpus: 2
+    mem_limit: 4g
+    environment:
+      PYTHONDONTWRITEBYTECODE: "1"
+      PYTHONUNBUFFERED: "1"
+    volumes:
+      - ./workspace:/app
+  verify:
+    build: .
+    command: ["python3", "-B", "-m", "unittest", "discover", "-s", "tests", "-v"]
+    depends_on:
+      db:
+        condition: service_healthy
+      cache:
+        condition: service_healthy
+      api:
+        condition: service_healthy
+    environment:
+      PGHOST: db
+      PGPORT: "5432"
+      PGDATABASE: loadshift
+      PGUSER: loadshift
+      PGPASSWORD: loadshift
+      REDIS_HOST: cache
+      REDIS_PORT: "6379"
+      REDIS_DB: "0"
+      API_BASE_URL: http://api:8080
+      REQUIRE_LIVE_INFRA: "1"
+      APP_DIR: /app
+      FIXTURES_DIR: /app/fixtures
+      DB_INIT_DIR: /app/db/init
+      PYTHONDONTWRITEBYTECODE: "1"
+      PYTHONUNBUFFERED: "1"
+    volumes:
+      - ./workspace:/app
+      - ./tests:/app/tests:ro
+      - ./db/init:/app/db/init:ro
+      - ./fixtures:/app/fixtures:ro
+      - ./instruction.md:/app/instruction.md:ro
+    networks:
+      - tasknet
 networks:
   tasknet:
+    driver: bridge
     internal: true
 volumes:
   db_data:
-  cache_data:

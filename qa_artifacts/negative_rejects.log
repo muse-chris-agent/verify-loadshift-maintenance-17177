@@ -1,4 +1,4 @@
-hardcoded_seed_schedule: REJECTED, 5 failing tests, first: setUpClass (test_loadshift.TestCheckpoint)
+hardcoded_seed_schedule: REJECTED, 8 failing tests, first: setUpClass (test_loadshift.TestCheckpoint)
 ignore_r3_tariff: REJECTED, 3 failing tests, first: test_tariff_tables (test_loadshift.TestCrossRound.test_tariff_tables)
 relax_soc_floor: REJECTED, 3 failing tests, first: test_reserve_energy_backing_rejected (test_loadshift.TestConstraints.test_reserve_energy_backing_rejected)
 reserve_double_count: REJECTED, 1 failing tests, first: test_reserve_double_count_rejected (test_loadshift.TestConstraints.test_reserve_double_count_rejected)

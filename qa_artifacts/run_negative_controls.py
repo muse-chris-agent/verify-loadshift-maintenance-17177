@@ -7,7 +7,7 @@ contract area the way a shortcut submission would. The verifier suite
 must fail every control. Exit code 0 means all controls rejected.
 """
 
-import importlib.util, os, shutil, subprocess, sys, tempfile
+import argparse, importlib.util, os, shutil, subprocess, sys, tempfile
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
@@ -25,16 +25,27 @@ def stage(patch_name=None):
     for name in ("workspace", "tests", "solution"):
         shutil.copytree(os.path.join(ROOT, name), os.path.join(tmp, name),
                         ignore=shutil.ignore_patterns("__pycache__"))
-    shutil.copy(os.path.join(ROOT, "docker-compose.yml"), tmp)
-    shutil.copy(os.path.join(ROOT, "Dockerfile"), tmp)
+    for extra in ("docker-compose.yml", "Dockerfile",
+                  "requirements.lock", "instruction.md"):
+        shutil.copy(os.path.join(ROOT, extra), tmp)
+    for extra_dir in ("fixtures", "db", "checkpoints"):
+        shutil.copytree(os.path.join(ROOT, extra_dir),
+                        os.path.join(tmp, extra_dir),
+                        ignore=shutil.ignore_patterns("__pycache__"))
     if patch_name:
         _apply_patch(patch_name, tmp)
     return tmp
 
 def run_suite(tmp):
+    env = dict(os.environ)
+    for name in ("PGHOST", "REDIS_HOST", "REQUIRE_LIVE_INFRA",
+                  "API_BASE_URL", "APP_DIR"):
+        env.pop(name, None)
+    env["PYTHONDONTWRITEBYTECODE"] = "1"
     proc = subprocess.run(
-        [sys.executable, "-m", "unittest", "discover", "-s", "tests"],
-        cwd=tmp, capture_output=True, text=True, timeout=300)
+        [sys.executable, "-B", "-m", "unittest", "discover",
+         "-s", "tests"],
+        cwd=tmp, capture_output=True, text=True, timeout=300, env=env)
     output = proc.stdout + proc.stderr
     failed = []
     for line in output.splitlines():

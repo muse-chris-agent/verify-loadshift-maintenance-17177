@@ -1,8 +1,8 @@
 -- SPDX-License-Identifier: MIT
 -- Persistence schema for dispatch planning runs.
--- The solver container stays offline; these tables back the
+-- The solve container stays offline; these tables back the
 -- operator side record of scenarios, schedules, settlements,
--- and snapshots when the full compose stack is running.
+-- and snapshots written by the api service through pg8000.
 
 CREATE SCHEMA IF NOT EXISTS loadshift;
 
@@ -58,7 +58,8 @@ CREATE TABLE IF NOT EXISTS loadshift.snapshots (
     soc_at_snapshot   NUMERIC(9, 6) NOT NULL,
     prefix_hash       CHAR(64) NOT NULL,
     full_hash         CHAR(64) NOT NULL,
-    created_at        TIMESTAMPTZ NOT NULL DEFAULT now()
+    created_at        TIMESTAMPTZ NOT NULL DEFAULT now(),
+    UNIQUE (run_id, upto_slot)
 );
 
 CREATE INDEX IF NOT EXISTS schedule_slots_grid_idx

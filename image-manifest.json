@@ -1,7 +1,16 @@
 {
   "base_image": "python:3.12.7-slim-bookworm",
   "digest": "sha256:60d9996b6a8a3689d36db740b49f4327be3be09a21122bd02fb8895abb38b50d",
-  "digest_note": "manifest list digest read from the Docker Hub registry for the pinned tag; Dockerfile and docker-compose.yml reference the image by tag and digest, and no packages are downloaded beyond the base image",
-  "third_party_dependencies": [],
-  "network": "none"
+  "digest_note": "manifest list digest read from the Docker Hub registry for the pinned tag; the Dockerfile references the base image by tag and digest and installs requirements.lock",
+  "database_image": "postgres:16.4-alpine",
+  "cache_image": "redis:7.2-alpine",
+  "third_party_dependencies": [
+    "asn1crypto==1.5.1",
+    "pg8000==1.31.2",
+    "python-dateutil==4.0.0",
+    "redis==5.2.1",
+    "scramp==1.5.0",
+    "tzdata==2026.6"
+  ],
+  "network": "solve service none; db, cache, api, and verify on an internal bridge network"
 }

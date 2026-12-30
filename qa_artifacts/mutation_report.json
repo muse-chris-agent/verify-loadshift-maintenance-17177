@@ -107,7 +107,7 @@
     },
     {
       "detected": true,
-      "failing_tests": 5,
+      "failing_tests": 6,
       "first_failure": "setUpClass (test_loadshift.TestCheckpoint)",
       "mutant": "island_slots_moved"
     },

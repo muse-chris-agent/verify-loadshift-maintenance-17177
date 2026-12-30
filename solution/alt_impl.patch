@@ -1,37 +1,11 @@
+diff --git a/workspace/loadshift.py b/workspace/loadshift.py
+index cbcd68b..43b97b9 100644
 --- a/workspace/loadshift.py
 +++ b/workspace/loadshift.py
-@@ -1,21 +1,12 @@
- # SPDX-License-Identifier: MIT
- """Microgrid load shifting scheduler maintained across four rounds.
- 
--Round 1: peak shaving and storage arbitrage under time of use
--tariffs. Round 2: demand response windows and spinning reserve,
--with reserve never double counted against committed discharge.
--Round 3: tariff table v3, a derated feeder, fleet EV load, and
--config migration from v1 to v3. Round 4: a carbon cap and
--islanded slots that must still serve load, with the round 1
--entry point kept compatible.
--
--The package splits along operational lines. Tariff calendars,
--config schemas, scenario generation, the storage model, reserve
--sizing, feasibility checks, the settlement ledger, dispatch
--planning, and schedule snapshots each live in their own module.
--This facade re-exports the public interface so callers import
--one module. All data is generated from fixed seeds and every
--figure is recomputed from the schedule itself.
-+This facade binds the public interface to the table driven
-+dispatch engine in ls_dispatch_engine. Planning there runs
-+greedy tariff rules with slot level repair, then single slot
-+local search, while settlement and feasibility figures are
-+recomputed from the schedule itself. The round 1 entry point
-+stays compatible with every later round.
- """
- 
- import os as _os
-@@ -25,19 +16,14 @@
- if _HERE not in _sys.path:
-     _sys.path.insert(0, _HERE)
- 
+@@ -54,19 +54,14 @@ import ls_settlement
+ import ls_storage
+ import ls_tariff
+ import ls_validation
 -from ls_checkpoint import make_checkpoint, resume_schedule, schedule_hash
 -from ls_config import default_config, migrate_config
 -from ls_constants import (
@@ -52,8 +26,19 @@
 -from ls_tariff import tariff_table
 -from ls_validation import validate_schedule
  
- __all__ = [
-     "SLOTS", "DT_HOURS", "SOC_MIN", "SOC_MAX", "BALANCE_TOL",
+ SERVICE_MODULES = [
+     "ls_api",
+@@ -78,6 +73,7 @@ SERVICE_MODULES = [
+     "ls_constants",
+     "ls_db",
+     "ls_diagnostics",
++    "ls_dispatch_engine",
+     "ls_feeder",
+     "ls_fleet",
+     "ls_optimizer",
+diff --git a/workspace/ls_dispatch_engine.py b/workspace/ls_dispatch_engine.py
+new file mode 100644
+index 0000000..36e9e8f
 --- /dev/null
 +++ b/workspace/ls_dispatch_engine.py
 @@ -0,0 +1,491 @@

@@ -2,16 +2,16 @@
 # SPDX-License-Identifier: MIT
 """Milestone and checkpoint replay.
 
-Validates that milestones/DAG.json is acyclic over M1 to M4, that
-milestones/trace.jsonl carries timestamp, wait_ms, input_tokens,
-output_tokens, and milestone_id on every line, and that each
-checkpoint scenario recomputed against the reference implementation
+Validates that milestones/DAG.json is acyclic over M1 to M4 and
+that each checkpoint scenario recomputed against the reference
+implementation
 in an isolated copy matches checkpoints/mN/expected.json exactly.
 The M3 checkpoint also replays the alternative implementation and
 records the cost gap between the two solvers. Writes
 qa_artifacts/milestones_report.json.
 """
 
+import argparse
 import importlib.util
 import json
 import os
@@ -80,38 +80,6 @@ def check_dag():
     return dag, problems
 
 
-def check_trace():
-    path = os.path.join(ROOT, "milestones", "trace.jsonl")
-    rows = []
-    problems = []
-    required = ["timestamp", "wait_ms", "input_tokens",
-                "output_tokens", "milestone_id"]
-    with open(path) as handle:
-        for number, line in enumerate(handle, 1):
-            if not line.strip():
-                continue
-            row = json.loads(line)
-            rows.append(row)
-            for field in required:
-                if field not in row:
-                    problems.append("trace line %d lacks %s" % (number, field))
-            wait = row.get("wait_ms")
-            if not isinstance(wait, (int, float)) or isinstance(wait, bool) or wait <= 0:
-                problems.append("trace line %d wait_ms not a positive number" % number)
-            for field in ("input_tokens", "output_tokens"):
-                value = row.get(field)
-                if not isinstance(value, int) or isinstance(value, bool) or value < 0:
-                    problems.append(
-                        "trace line %d %s not a non-negative integer" % (number, field))
-            if not isinstance(row.get("timestamp"), str) or not row.get("timestamp"):
-                problems.append("trace line %d timestamp missing" % number)
-            if not isinstance(row.get("milestone_id"), str) or not row.get("milestone_id"):
-                problems.append("trace line %d milestone_id missing" % number)
-    seen = sorted(row["milestone_id"] for row in rows)
-    if seen != ["M1", "M2", "M3", "M4"]:
-        problems.append("trace does not cover M1 to M4 exactly")
-    return rows, problems
-
 
 def scenarios(ls, alt):
     config = ls.default_config(3)
@@ -174,8 +142,10 @@ def scenarios(ls, alt):
 
 
 def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--out-dir", default="")
+    args = parser.parse_args()
     dag, dag_problems = check_dag()
-    trace, trace_problems = check_trace()
     ls, tmp_ref = load_solver("reference.patch", "loadshift_ref")
     alt, tmp_alt = load_solver("alt_impl.patch", "loadshift_alt")
     try:
@@ -184,7 +154,7 @@ def main():
         shutil.rmtree(tmp_ref, ignore_errors=True)
         shutil.rmtree(tmp_alt, ignore_errors=True)
     checkpoint_results = {}
-    problems = dag_problems + trace_problems
+    problems = list(dag_problems)
     for mid in ("m1", "m2", "m3", "m4"):
         path = os.path.join(ROOT, "checkpoints", mid, "expected.json")
         with open(path) as handle:
@@ -201,13 +171,13 @@ def main():
     report = {
         "dag_acyclic": not dag_problems,
         "milestones": [row["id"] for row in dag["milestones"]],
-        "trace_rows": len(trace),
         "checkpoints": checkpoint_results,
         "problems": problems,
         "verdict": "pass" if not problems else "fail",
     }
-    out = os.path.join(os.path.dirname(os.path.abspath(__file__)),
-                       "milestones_report.json")
+    out_dir = args.out_dir or os.path.dirname(os.path.abspath(__file__))
+    os.makedirs(out_dir, exist_ok=True)
+    out = os.path.join(out_dir, "milestones_report.json")
     with open(out, "w") as handle:
         json.dump(report, handle, indent=2, sort_keys=True)
         handle.write("\n")

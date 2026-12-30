@@ -1,0 +1,6 @@
+{
+  "seed": 7,
+  "rounds": [1, 2, 3, 4],
+  "slots": 96,
+  "description": "Public seeded scenarios for the microgrid scheduler. Profiles are generated at runtime by generate_scenario from these seeds, so no profile data is stored here."
+}

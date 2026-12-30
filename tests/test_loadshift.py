@@ -12,7 +12,11 @@ import os
 import sys
 import unittest
 
-sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "workspace"))
+_HERE = os.path.dirname(os.path.abspath(__file__))
+_APP = os.environ.get("APP_DIR") or os.path.join(_HERE, "..", "workspace")
+if not os.path.exists(os.path.join(_APP, "loadshift.py")):
+    _APP = os.path.join(_HERE, "..")
+sys.path.insert(0, os.path.abspath(_APP))
 
 import loadshift as ls
 

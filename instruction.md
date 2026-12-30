@@ -6,9 +6,11 @@ and one power rating in the config), 1 photovoltaic array, 3 load
 classes folded into one load profile, and, from round 3, a fleet of
 40 EVs. Requirements arrived in four rounds. Each round layers new
 rules on the same state; later rounds must not quietly break earlier
-invariants. Everything is offline and deterministic: synthetic seeded
-data only, Python standard library only, no network, no clock, no
-unseeded randomness.
+invariants. Scenario data is synthetic and seeded, and planning is
+deterministic: no clock and no unseeded randomness enter the
+scheduler. Around the scheduler sits an operator stack with real
+Postgres persistence, real Redis caching, and a real HTTP API,
+described under Service stack below.
 
 Edit only files under `workspace/`. The package splits along
 operational lines: `loadshift.py` is the facade, with tariff
@@ -17,9 +19,10 @@ reserve sizing, feasibility checks, the settlement ledger, dispatch
 planning, and schedule snapshots in `ls_*.py` modules beside it.
 The verifier imports the facade and recomputes every invariant and
 every settlement figure from the schedule you return. Self-reported
-totals are not trusted. The compose stack also carries Postgres and
-Redis services for operator side persistence; the solve container
-itself runs offline with only the workspace mounted.
+totals are not trusted. The compose stack carries Postgres, Redis,
+api, solve, and verify services; the solve container itself runs
+offline with only the workspace mounted, while api and verify talk
+to the database and cache over the internal compose network.
 
 ## Rounds
 
@@ -155,6 +158,68 @@ A schedule is a dict of eight lists of 96 floats: `grid_kw`,
 Reserve reported in island slots is 0. All values are computed from
 the scenario at call time; a fixed memorized schedule fails on other
 seeds and rounds.
+
+## Service stack
+
+The workspace also carries the operator service layer in
+`ls_service_config.py`, `ls_db.py`, `ls_cache.py`, `ls_api.py`, and
+`ls_cli.py`, wired through the `loadshift.py` facade. Edit only
+files under `workspace/`; the service layer must keep working with
+whatever scheduler implementation the facade binds, because the API
+receives the facade module as an injected scheduler callback and
+calls its public functions at request time.
+
+Runtime dependencies are locked in `requirements.lock`:
+`pg8000==1.31.2` (BSD-3-Clause) for Postgres and `redis==5.2.1`
+(MIT) for the cache, plus their permissive transitive pins. The
+Dockerfile installs that lock file and packages only
+`requirements.lock`, the workspace sources, `db/init/`,
+`fixtures/`, and this instruction file.
+
+Configuration comes from the environment. `PGHOST`, `PGPORT`,
+`PGDATABASE`, `PGUSER`, and `PGPASSWORD` configure Postgres;
+`REDIS_HOST`, `REDIS_PORT`, and `REDIS_DB` configure Redis;
+`API_HOST` and `API_PORT` configure the HTTP listener;
+`REQUIRE_LIVE_INFRA=1` marks a run where database and cache must
+really answer. When `PGHOST` is set, the database module connects
+with `pg8000.dbapi` and writes the scenario run, all 96 schedule
+slot rows, the settlement, and a slot 48 snapshot in one
+transaction against the single schema file in `db/init/`. When
+`REDIS_HOST` is set, the cache module uses a real `redis.Redis`
+client with ping, setex with a one hour TTL, get, delete, and an
+index set under `loadshift:run:<seed>:<round>` and
+`loadshift:runs`. Connections and clients close in `finally`
+blocks. Without those hosts the cache falls back to process memory
+and the database adapter reports itself unconfigured, which is how
+offline checks exercise the same code.
+
+The HTTP API is a `ThreadingHTTPServer` started by
+`python3 -B loadshift.py serve --host 0.0.0.0 --port 8080`. It
+exposes `GET /health` (real Postgres `SELECT 1` plus real Redis
+`PING` when configured, each reported separately), `GET /catalog`,
+`POST /optimize` with a JSON body holding `seed` and `round`
+(optimizes through the facade, validates, settles, persists to
+Postgres and Redis when configured, and returns the schedule,
+settlement, violations, and schedule hash), `POST /validate`, and
+`GET /runs/<seed>/<round>` (cache first, then Postgres).
+`python3 -B loadshift.py stack-check` exercises every workspace
+module plus the database, cache, and HTTP layers once and prints a
+JSON report; `describe-config` and `optimize` subcommands print
+sanitized configuration and one run summary.
+
+Compose services are `db` (postgres:16.4-alpine, schema from
+`db/init/`, `pg_isready` healthcheck), `cache` (redis:7.2-alpine,
+`redis-cli ping` healthcheck), `api` (the HTTP service above with
+a `/health` healthcheck), `solve` (only the workspace mounted,
+networking disabled), and `verify` (the full test suite on the
+internal network with `PGHOST=db`, `REDIS_HOST=cache`,
+`API_BASE_URL=http://api:8080`, and `REQUIRE_LIVE_INFRA=1`, so the
+live integration suite runs against real Postgres, Redis, and
+HTTP). A correct solution passes the offline suite and the live
+compose verification alike: the round 4 run stored by the API is
+feasible, inside the cost and carbon bounds, present as 96 slot
+rows plus settlement and snapshot rows in Postgres, and present
+in Redis with a live TTL and index membership.
 
 ## Acceptance behavior
 
