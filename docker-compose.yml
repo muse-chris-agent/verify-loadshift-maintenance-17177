@@ -6,6 +6,34 @@ services:
     mem_limit: 4g
     volumes:
       - ./workspace:/app
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: loadshift
+      POSTGRES_USER: loadshift
+      POSTGRES_HOST_AUTH_METHOD: trust
+    volumes:
+      - ./db/init:/docker-entrypoint-initdb.d:ro
+      - db_data:/var/lib/postgresql/data
+    networks:
+      - tasknet
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U loadshift -d loadshift"]
+      interval: 5s
+      timeout: 3s
+      retries: 12
+  cache:
+    image: redis:7.2-alpine
+    command: ["redis-server", "--appendonly", "yes"]
+    volumes:
+      - cache_data:/data
+    networks:
+      - tasknet
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 12
   verifier:
     image: python:3.12.7-slim-bookworm@sha256:60d9996b6a8a3689d36db740b49f4327be3be09a21122bd02fb8895abb38b50d
     network_mode: none
@@ -13,3 +41,9 @@ services:
     volumes:
       - .:/task
     command: ["bash", "qa_artifacts/verify_all.sh"]
+networks:
+  tasknet:
+    internal: true
+volumes:
+  db_data:
+  cache_data:

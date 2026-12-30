@@ -1,26 +1,28 @@
-# command: python3 -m unittest discover -s tests -v (patch: none, starter)
-# recorded: 2026-12-29T14:32:54.357902+00:00
+# command: python3 -m unittest discover -s tests -v (patch: none, shipped workspace)
+# recorded: 2026-12-30T14:30:45.496359+00:00
 test_no_secret_shaped_strings_in_workspace (test_anti_cheat.TestAntiCheat.test_no_secret_shaped_strings_in_workspace) ... ok
 test_solve_container_isolated_from_verifier (test_anti_cheat.TestAntiCheat.test_solve_container_isolated_from_verifier) ... ok
 test_workspace_does_not_memorize_fixture_ids (test_anti_cheat.TestAntiCheat.test_workspace_does_not_memorize_fixture_ids) ... ok
 test_workspace_does_not_reference_verifier_material (test_anti_cheat.TestAntiCheat.test_workspace_does_not_reference_verifier_material) ... ok
 test_workspace_has_no_network_or_process_access (test_anti_cheat.TestAntiCheat.test_workspace_has_no_network_or_process_access) ... ok
 test_workspace_uses_no_unseeded_randomness_or_clock (test_anti_cheat.TestAntiCheat.test_workspace_uses_no_unseeded_randomness_or_clock) ... ok
+test_compose_has_database_and_cache_services (test_anti_cheat.TestComposeLayout.test_compose_has_database_and_cache_services) ... ok
+test_dockerfile_packages_only_solver_workspace (test_anti_cheat.TestComposeLayout.test_dockerfile_packages_only_solver_workspace) ... ok
 test_checkpoint_bad_upto_slot (test_loadshift.TestCheckpoint.test_checkpoint_bad_upto_slot) ... FAIL
-test_checkpoint_fields (test_loadshift.TestCheckpoint.test_checkpoint_fields) ... FAIL
+test_checkpoint_fields (test_loadshift.TestCheckpoint.test_checkpoint_fields) ... ok
 test_resume_hash_identical (test_loadshift.TestCheckpoint.test_resume_hash_identical) ... ok
 test_resume_prefix_drift_rejected (test_loadshift.TestCheckpoint.test_resume_prefix_drift_rejected) ... FAIL
 test_resume_seed_mismatch_rejected (test_loadshift.TestCheckpoint.test_resume_seed_mismatch_rejected) ... FAIL
 test_schedule_hash_sensitive (test_loadshift.TestCheckpoint.test_schedule_hash_sensitive) ... ok
-test_balance_break_rejected (test_loadshift.TestConstraints.test_balance_break_rejected) ... FAIL
+test_balance_break_rejected (test_loadshift.TestConstraints.test_balance_break_rejected) ... ok
 test_carbon_cap_rejected (test_loadshift.TestConstraints.test_carbon_cap_rejected) ... FAIL
-test_charge_and_discharge_same_slot_rejected (test_loadshift.TestConstraints.test_charge_and_discharge_same_slot_rejected) ... FAIL
+test_charge_and_discharge_same_slot_rejected (test_loadshift.TestConstraints.test_charge_and_discharge_same_slot_rejected) ... ok
 test_dr_outside_window_rejected (test_loadshift.TestConstraints.test_dr_outside_window_rejected) ... FAIL
-test_feeder_break_rejected (test_loadshift.TestConstraints.test_feeder_break_rejected) ... FAIL
-test_island_grid_use_rejected (test_loadshift.TestConstraints.test_island_grid_use_rejected) ... FAIL
+test_feeder_break_rejected (test_loadshift.TestConstraints.test_feeder_break_rejected) ... ok
+test_island_grid_use_rejected (test_loadshift.TestConstraints.test_island_grid_use_rejected) ... ok
 test_island_reserve_reported_rejected (test_loadshift.TestConstraints.test_island_reserve_reported_rejected) ... FAIL
 test_negative_values_rejected (test_loadshift.TestConstraints.test_negative_values_rejected) ... FAIL
-test_pv_above_forecast_rejected (test_loadshift.TestConstraints.test_pv_above_forecast_rejected) ... FAIL
+test_pv_above_forecast_rejected (test_loadshift.TestConstraints.test_pv_above_forecast_rejected) ... ok
 test_r1_feasible (test_loadshift.TestConstraints.test_r1_feasible) ... ok
 test_r2_feasible_and_reserve_held (test_loadshift.TestConstraints.test_r2_feasible_and_reserve_held) ... FAIL
 test_r3_feasible_and_feeder_derating_respected (test_loadshift.TestConstraints.test_r3_feasible_and_feeder_derating_respected) ... FAIL
@@ -29,18 +31,18 @@ test_ramp_break_rejected (test_loadshift.TestConstraints.test_ramp_break_rejecte
 test_reserve_below_required_rejected (test_loadshift.TestConstraints.test_reserve_below_required_rejected) ... FAIL
 test_reserve_double_count_rejected (test_loadshift.TestConstraints.test_reserve_double_count_rejected) ... FAIL
 test_reserve_energy_backing_rejected (test_loadshift.TestConstraints.test_reserve_energy_backing_rejected) ... FAIL
-test_soc_below_floor_rejected (test_loadshift.TestConstraints.test_soc_below_floor_rejected) ... FAIL
+test_soc_below_floor_rejected (test_loadshift.TestConstraints.test_soc_below_floor_rejected) ... ok
 test_soc_dynamics_mismatch_rejected (test_loadshift.TestConstraints.test_soc_dynamics_mismatch_rejected) ... FAIL
-test_unserved_outside_island_rejected (test_loadshift.TestConstraints.test_unserved_outside_island_rejected) ... FAIL
-test_wrong_length_field_rejected (test_loadshift.TestConstraints.test_wrong_length_field_rejected) ... FAIL
+test_unserved_outside_island_rejected (test_loadshift.TestConstraints.test_unserved_outside_island_rejected) ... ok
+test_wrong_length_field_rejected (test_loadshift.TestConstraints.test_wrong_length_field_rejected) ... ok
 test_dr_called_at_full_rating_in_window (test_loadshift.TestCrossRound.test_dr_called_at_full_rating_in_window) ... FAIL
-test_optimize_v1_compatible_all_rounds (test_loadshift.TestCrossRound.test_optimize_v1_compatible_all_rounds) ... ok
+test_optimize_v1_compatible_all_rounds (test_loadshift.TestCrossRound.test_optimize_v1_compatible_all_rounds) ... FAIL
 test_peak_shaving_and_arbitrage_direction (test_loadshift.TestCrossRound.test_peak_shaving_and_arbitrage_direction) ... FAIL
 test_reason_codes_fixed (test_loadshift.TestCrossRound.test_reason_codes_fixed) ... ok
 test_reserve_headroom_formula (test_loadshift.TestCrossRound.test_reserve_headroom_formula) ... ok
 test_round_layering (test_loadshift.TestCrossRound.test_round_layering) ... ok
 test_scenario_deterministic_and_seed_sensitive (test_loadshift.TestCrossRound.test_scenario_deterministic_and_seed_sensitive) ... ok
-test_second_seed_feasible (test_loadshift.TestCrossRound.test_second_seed_feasible) ... ok
+test_second_seed_feasible (test_loadshift.TestCrossRound.test_second_seed_feasible) ... FAIL
 test_soc_band_and_mutual_exclusion (test_loadshift.TestCrossRound.test_soc_band_and_mutual_exclusion) ... ok
 test_tariff_tables (test_loadshift.TestCrossRound.test_tariff_tables) ... ok
 test_migration_bad_capacity (test_loadshift.TestMigration.test_migration_bad_capacity) ... FAIL
@@ -50,33 +52,59 @@ test_migration_idempotent (test_loadshift.TestMigration.test_migration_idempoten
 test_migration_preserves_explicit_fields (test_loadshift.TestMigration.test_migration_preserves_explicit_fields) ... ok
 test_unknown_tariff_version (test_loadshift.TestMigration.test_unknown_tariff_version) ... ok
 test_v1_to_v3_defaults (test_loadshift.TestMigration.test_v1_to_v3_defaults) ... FAIL
-test_carbon_and_grid_energy (test_loadshift.TestSettlement.test_carbon_and_grid_energy) ... FAIL
+test_carbon_and_grid_energy (test_loadshift.TestSettlement.test_carbon_and_grid_energy) ... ok
 test_cost_bounds_per_round (test_loadshift.TestSettlement.test_cost_bounds_per_round) ... FAIL
 test_demand_charge_and_dr_payment (test_loadshift.TestSettlement.test_demand_charge_and_dr_payment) ... FAIL
 test_energy_cost_recomputed (test_loadshift.TestSettlement.test_energy_cost_recomputed) ... ok
 test_total_is_sum_of_components (test_loadshift.TestSettlement.test_total_is_sum_of_components) ... ok
+test_carbon_ledger_matches_settlement (test_loadshift_extended.TestFacadeExtended.test_carbon_ledger_matches_settlement) ... FAIL
+test_checkpoint_prefix_hash_definition (test_loadshift_extended.TestFacadeExtended.test_checkpoint_prefix_hash_definition) ... ok
+test_diagnostics_clean_schedule (test_loadshift_extended.TestFacadeExtended.test_diagnostics_clean_schedule) ... ok
+test_feeder_loading_within_cap (test_loadshift_extended.TestFacadeExtended.test_feeder_loading_within_cap) ... FAIL
+test_migration_preserves_unknown_and_fills_rates (test_loadshift_extended.TestFacadeExtended.test_migration_preserves_unknown_and_fills_rates) ... ok
+test_migration_rejects_bad_documents (test_loadshift_extended.TestFacadeExtended.test_migration_rejects_bad_documents) ... ERROR
+test_optimize_with_v1_config (test_loadshift_extended.TestFacadeExtended.test_optimize_with_v1_config) ... ok
+test_reporting_rollups (test_loadshift_extended.TestFacadeExtended.test_reporting_rollups) ... ok
+test_resume_round_mismatch_rejected (test_loadshift_extended.TestFacadeExtended.test_resume_round_mismatch_rejected) ... FAIL
+test_summarize_schedule_shape (test_loadshift_extended.TestFacadeExtended.test_summarize_schedule_shape) ... FAIL
+test_validate_rejects_ramp_and_carbon_together (test_loadshift_extended.TestFacadeExtended.test_validate_rejects_ramp_and_carbon_together) ... FAIL
+test_feeder_derating_slots (test_loadshift_extended.TestScenarioSupport.test_feeder_derating_slots) ... ok
+test_fleet_empty_round1 (test_loadshift_extended.TestScenarioSupport.test_fleet_empty_round1) ... ok
+test_fleet_summary_round3 (test_loadshift_extended.TestScenarioSupport.test_fleet_summary_round3) ... ok
+test_profile_statistics (test_loadshift_extended.TestScenarioSupport.test_profile_statistics) ... ok
+test_power_for_soc_moves_round_trip (test_loadshift_extended.TestStorageModel.test_power_for_soc_moves_round_trip) ... ok
+test_soc_after_charge_and_discharge (test_loadshift_extended.TestStorageModel.test_soc_after_charge_and_discharge) ... ok
+test_usable_energy_band (test_loadshift_extended.TestStorageModel.test_usable_energy_band) ... ok
+test_band_names_follow_windows (test_loadshift_extended.TestTariffCalendar.test_band_names_follow_windows) ... ok
+test_band_slot_counts_sum_to_horizon (test_loadshift_extended.TestTariffCalendar.test_band_slot_counts_sum_to_horizon) ... ok
+test_cheapest_and_dearest_slots (test_loadshift_extended.TestTariffCalendar.test_cheapest_and_dearest_slots) ... ok
+test_tariff_summary_prices (test_loadshift_extended.TestTariffCalendar.test_tariff_summary_prices) ... ok
+test_weighted_price_of_flat_profile (test_loadshift_extended.TestTariffCalendar.test_weighted_price_of_flat_profile) ... ok
+
+======================================================================
+ERROR: test_migration_rejects_bad_documents (test_loadshift_extended.TestFacadeExtended.test_migration_rejects_bad_documents)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/stage_nop/tests/test_loadshift_extended.py", line 183, in test_migration_rejects_bad_documents
+    ls.migrate_config(bad)
+  File "/tmp/stage_nop/workspace/ls_config.py", line 65, in migrate_config
+    migrated = dict(config)
+               ^^^^^^^^^^^^
+TypeError: 'NoneType' object is not iterable
 
 ======================================================================
 FAIL: test_checkpoint_bad_upto_slot (test_loadshift.TestCheckpoint.test_checkpoint_bad_upto_slot)
 ----------------------------------------------------------------------
 Traceback (most recent call last):
-  File "/tmp/tmp3__inf3r/tests/test_loadshift.py", line 272, in test_checkpoint_bad_upto_slot
+  File "/tmp/stage_nop/tests/test_loadshift.py", line 272, in test_checkpoint_bad_upto_slot
     with self.assertRaises(ValueError):
 AssertionError: ValueError not raised
-
-======================================================================
-FAIL: test_checkpoint_fields (test_loadshift.TestCheckpoint.test_checkpoint_fields)
-----------------------------------------------------------------------
-Traceback (most recent call last):
-  File "/tmp/tmp3__inf3r/tests/test_loadshift.py", line 254, in test_checkpoint_fields
-    self.assertTrue(checkpoint["prefix_hash"])
-AssertionError: '' is not true
 
 ======================================================================
 FAIL: test_resume_prefix_drift_rejected (test_loadshift.TestCheckpoint.test_resume_prefix_drift_rejected)
 ----------------------------------------------------------------------
 Traceback (most recent call last):
-  File "/tmp/tmp3__inf3r/tests/test_loadshift.py", line 267, in test_resume_prefix_drift_rejected
+  File "/tmp/stage_nop/tests/test_loadshift.py", line 267, in test_resume_prefix_drift_rejected
     with self.assertRaises(ValueError):
 AssertionError: ValueError not raised
 
@@ -84,191 +112,167 @@ AssertionError: ValueError not raised
 FAIL: test_resume_seed_mismatch_rejected (test_loadshift.TestCheckpoint.test_resume_seed_mismatch_rejected)
 ----------------------------------------------------------------------
 Traceback (most recent call last):
-  File "/tmp/tmp3__inf3r/tests/test_loadshift.py", line 260, in test_resume_seed_mismatch_rejected
+  File "/tmp/stage_nop/tests/test_loadshift.py", line 260, in test_resume_seed_mismatch_rejected
     with self.assertRaises(ValueError):
 AssertionError: ValueError not raised
-
-======================================================================
-FAIL: test_balance_break_rejected (test_loadshift.TestConstraints.test_balance_break_rejected)
-----------------------------------------------------------------------
-Traceback (most recent call last):
-  File "/tmp/tmp3__inf3r/tests/test_loadshift.py", line 75, in test_balance_break_rejected
-    self.assertIn("E_BALANCE", codes(
-AssertionError: 'E_BALANCE' not found in []
 
 ======================================================================
 FAIL: test_carbon_cap_rejected (test_loadshift.TestConstraints.test_carbon_cap_rejected)
 ----------------------------------------------------------------------
 Traceback (most recent call last):
-  File "/tmp/tmp3__inf3r/tests/test_loadshift.py", line 133, in test_carbon_cap_rejected
+  File "/tmp/stage_nop/tests/test_loadshift.py", line 133, in test_carbon_cap_rejected
     self.assertIn("E_CARBON", codes(
-AssertionError: 'E_CARBON' not found in []
-
-======================================================================
-FAIL: test_charge_and_discharge_same_slot_rejected (test_loadshift.TestConstraints.test_charge_and_discharge_same_slot_rejected)
-----------------------------------------------------------------------
-Traceback (most recent call last):
-  File "/tmp/tmp3__inf3r/tests/test_loadshift.py", line 94, in test_charge_and_discharge_same_slot_rejected
-    self.assertIn("E_SOC", codes(
-AssertionError: 'E_SOC' not found in []
+AssertionError: 'E_CARBON' not found in ['E_FEEDER', 'E_FEEDER', 'E_FEEDER', 'E_FEEDER', 'E_FEEDER', 'E_FEEDER', 'E_FEEDER', 'E_FEEDER', 'E_FEEDER', 'E_FEEDER', 'E_FEEDER']
 
 ======================================================================
 FAIL: test_dr_outside_window_rejected (test_loadshift.TestConstraints.test_dr_outside_window_rejected)
 ----------------------------------------------------------------------
 Traceback (most recent call last):
-  File "/tmp/tmp3__inf3r/tests/test_loadshift.py", line 145, in test_dr_outside_window_rejected
+  File "/tmp/stage_nop/tests/test_loadshift.py", line 145, in test_dr_outside_window_rejected
     self.assertIn("E_RESERVE", codes(
-AssertionError: 'E_RESERVE' not found in []
-
-======================================================================
-FAIL: test_feeder_break_rejected (test_loadshift.TestConstraints.test_feeder_break_rejected)
-----------------------------------------------------------------------
-Traceback (most recent call last):
-  File "/tmp/tmp3__inf3r/tests/test_loadshift.py", line 106, in test_feeder_break_rejected
-    self.assertIn("E_FEEDER", codes(
-AssertionError: 'E_FEEDER' not found in []
-
-======================================================================
-FAIL: test_island_grid_use_rejected (test_loadshift.TestConstraints.test_island_grid_use_rejected)
-----------------------------------------------------------------------
-Traceback (most recent call last):
-  File "/tmp/tmp3__inf3r/tests/test_loadshift.py", line 139, in test_island_grid_use_rejected
-    self.assertIn("E_FEEDER", codes(
-AssertionError: 'E_FEEDER' not found in []
+AssertionError: 'E_RESERVE' not found in ['E_BALANCE', 'E_FEEDER', 'E_FEEDER', 'E_FEEDER', 'E_FEEDER', 'E_FEEDER', 'E_FEEDER', 'E_FEEDER', 'E_FEEDER', 'E_FEEDER', 'E_FEEDER', 'E_FEEDER']
 
 ======================================================================
 FAIL: test_island_reserve_reported_rejected (test_loadshift.TestConstraints.test_island_reserve_reported_rejected)
 ----------------------------------------------------------------------
 Traceback (most recent call last):
-  File "/tmp/tmp3__inf3r/tests/test_loadshift.py", line 173, in test_island_reserve_reported_rejected
+  File "/tmp/stage_nop/tests/test_loadshift.py", line 173, in test_island_reserve_reported_rejected
     self.assertIn("E_RESERVE", codes(
-AssertionError: 'E_RESERVE' not found in []
+AssertionError: 'E_RESERVE' not found in ['E_FEEDER', 'E_FEEDER', 'E_FEEDER', 'E_FEEDER', 'E_FEEDER', 'E_FEEDER', 'E_FEEDER', 'E_FEEDER', 'E_FEEDER', 'E_FEEDER', 'E_FEEDER']
 
 ======================================================================
 FAIL: test_negative_values_rejected (test_loadshift.TestConstraints.test_negative_values_rejected)
 ----------------------------------------------------------------------
 Traceback (most recent call last):
-  File "/tmp/tmp3__inf3r/tests/test_loadshift.py", line 163, in test_negative_values_rejected
+  File "/tmp/stage_nop/tests/test_loadshift.py", line 163, in test_negative_values_rejected
     self.assertIn("E_SOC", codes(
-AssertionError: 'E_SOC' not found in []
-
-======================================================================
-FAIL: test_pv_above_forecast_rejected (test_loadshift.TestConstraints.test_pv_above_forecast_rejected)
-----------------------------------------------------------------------
-Traceback (most recent call last):
-  File "/tmp/tmp3__inf3r/tests/test_loadshift.py", line 151, in test_pv_above_forecast_rejected
-    self.assertIn("E_BALANCE", codes(
-AssertionError: 'E_BALANCE' not found in []
+AssertionError: 'E_SOC' not found in ['E_BALANCE', 'E_FEEDER', 'E_FEEDER', 'E_FEEDER', 'E_FEEDER', 'E_FEEDER', 'E_FEEDER', 'E_FEEDER', 'E_FEEDER', 'E_FEEDER', 'E_FEEDER', 'E_FEEDER']
 
 ======================================================================
 FAIL: test_r2_feasible_and_reserve_held (test_loadshift.TestConstraints.test_r2_feasible_and_reserve_held)
 ----------------------------------------------------------------------
 Traceback (most recent call last):
-  File "/tmp/tmp3__inf3r/tests/test_loadshift.py", line 54, in test_r2_feasible_and_reserve_held
+  File "/tmp/stage_nop/tests/test_loadshift.py", line 54, in test_r2_feasible_and_reserve_held
     self.assertGreaterEqual(sched["reserve_kw"][t], required - 1e-9)
-AssertionError: 0.0 not greater than or equal to 12.798488899
+AssertionError: 6.39924445 not greater than or equal to 12.798488899
 
 ======================================================================
 FAIL: test_r3_feasible_and_feeder_derating_respected (test_loadshift.TestConstraints.test_r3_feasible_and_feeder_derating_respected)
 ----------------------------------------------------------------------
 Traceback (most recent call last):
-  File "/tmp/tmp3__inf3r/tests/test_loadshift.py", line 62, in test_r3_feasible_and_feeder_derating_respected
-    self.assertLessEqual(sched["grid_kw"][t], 128.0 + 1e-9)
-AssertionError: 129.85810700000002 not less than or equal to 128.000000001
+  File "/tmp/stage_nop/tests/test_loadshift.py", line 60, in test_r3_feasible_and_feeder_derating_respected
+    self.assertEqual(ls.validate_schedule(sc, self.config, sched), [])
+AssertionError: Lists differ: [{'code': 'E_FEEDER', 'slot': 70, 'detail'[913 chars]ap'}] != []
+
+First list contains 12 additional elements.
+First extra element 0:
+{'code': 'E_FEEDER', 'slot': 70, 'detail': 'grid 129.858107 above feeder cap'}
+
+Diff is 1001 characters long. Set self.maxDiff to None to see it.
 
 ======================================================================
 FAIL: test_r4_feasible_carbon_and_island (test_loadshift.TestConstraints.test_r4_feasible_carbon_and_island)
 ----------------------------------------------------------------------
 Traceback (most recent call last):
-  File "/tmp/tmp3__inf3r/tests/test_loadshift.py", line 68, in test_r4_feasible_carbon_and_island
-    self.assertEqual(sched["grid_kw"][t], 0.0)
-AssertionError: 51.938911000000004 != 0.0
+  File "/tmp/stage_nop/tests/test_loadshift.py", line 66, in test_r4_feasible_carbon_and_island
+    self.assertEqual(ls.validate_schedule(sc, self.config, sched), [])
+AssertionError: Lists differ: [{'code': 'E_FEEDER', 'slot': 70, 'detail'[833 chars]ap'}] != []
+
+First list contains 11 additional elements.
+First extra element 0:
+{'code': 'E_FEEDER', 'slot': 70, 'detail': 'grid 129.583047 above feeder cap'}
+
+Diff is 918 characters long. Set self.maxDiff to None to see it.
 
 ======================================================================
 FAIL: test_ramp_break_rejected (test_loadshift.TestConstraints.test_ramp_break_rejected)
 ----------------------------------------------------------------------
 Traceback (most recent call last):
-  File "/tmp/tmp3__inf3r/tests/test_loadshift.py", line 100, in test_ramp_break_rejected
+  File "/tmp/stage_nop/tests/test_loadshift.py", line 100, in test_ramp_break_rejected
     self.assertIn("E_RAMP", codes(
-AssertionError: 'E_RAMP' not found in []
+AssertionError: 'E_RAMP' not found in ['E_BALANCE', 'E_FEEDER', 'E_FEEDER', 'E_FEEDER', 'E_FEEDER', 'E_FEEDER', 'E_FEEDER', 'E_FEEDER', 'E_FEEDER', 'E_FEEDER', 'E_FEEDER', 'E_FEEDER']
 
 ======================================================================
 FAIL: test_reserve_below_required_rejected (test_loadshift.TestConstraints.test_reserve_below_required_rejected)
 ----------------------------------------------------------------------
 Traceback (most recent call last):
-  File "/tmp/tmp3__inf3r/tests/test_loadshift.py", line 112, in test_reserve_below_required_rejected
+  File "/tmp/stage_nop/tests/test_loadshift.py", line 112, in test_reserve_below_required_rejected
     self.assertIn("E_RESERVE", codes(
-AssertionError: 'E_RESERVE' not found in []
+AssertionError: 'E_RESERVE' not found in ['E_FEEDER', 'E_FEEDER', 'E_FEEDER', 'E_FEEDER', 'E_FEEDER', 'E_FEEDER', 'E_FEEDER', 'E_FEEDER', 'E_FEEDER', 'E_FEEDER', 'E_FEEDER']
 
 ======================================================================
 FAIL: test_reserve_double_count_rejected (test_loadshift.TestConstraints.test_reserve_double_count_rejected)
 ----------------------------------------------------------------------
 Traceback (most recent call last):
-  File "/tmp/tmp3__inf3r/tests/test_loadshift.py", line 121, in test_reserve_double_count_rejected
+  File "/tmp/stage_nop/tests/test_loadshift.py", line 121, in test_reserve_double_count_rejected
     self.assertIn("E_RESERVE", codes(
-AssertionError: 'E_RESERVE' not found in []
+AssertionError: 'E_RESERVE' not found in ['E_BALANCE', 'E_FEEDER', 'E_FEEDER', 'E_FEEDER', 'E_FEEDER', 'E_FEEDER', 'E_FEEDER', 'E_FEEDER', 'E_FEEDER', 'E_FEEDER', 'E_FEEDER', 'E_FEEDER']
 
 ======================================================================
 FAIL: test_reserve_energy_backing_rejected (test_loadshift.TestConstraints.test_reserve_energy_backing_rejected)
 ----------------------------------------------------------------------
 Traceback (most recent call last):
-  File "/tmp/tmp3__inf3r/tests/test_loadshift.py", line 127, in test_reserve_energy_backing_rejected
+  File "/tmp/stage_nop/tests/test_loadshift.py", line 127, in test_reserve_energy_backing_rejected
     self.assertIn("E_RESERVE", codes(
-AssertionError: 'E_RESERVE' not found in []
-
-======================================================================
-FAIL: test_soc_below_floor_rejected (test_loadshift.TestConstraints.test_soc_below_floor_rejected)
-----------------------------------------------------------------------
-Traceback (most recent call last):
-  File "/tmp/tmp3__inf3r/tests/test_loadshift.py", line 81, in test_soc_below_floor_rejected
-    self.assertIn("E_SOC", codes(
-AssertionError: 'E_SOC' not found in []
+AssertionError: 'E_RESERVE' not found in ['E_FEEDER', 'E_FEEDER', 'E_FEEDER', 'E_FEEDER', 'E_FEEDER', 'E_FEEDER', 'E_FEEDER', 'E_FEEDER', 'E_FEEDER', 'E_FEEDER', 'E_FEEDER']
 
 ======================================================================
 FAIL: test_soc_dynamics_mismatch_rejected (test_loadshift.TestConstraints.test_soc_dynamics_mismatch_rejected)
 ----------------------------------------------------------------------
 Traceback (most recent call last):
-  File "/tmp/tmp3__inf3r/tests/test_loadshift.py", line 87, in test_soc_dynamics_mismatch_rejected
+  File "/tmp/stage_nop/tests/test_loadshift.py", line 87, in test_soc_dynamics_mismatch_rejected
     self.assertIn("E_SOC", codes(
-AssertionError: 'E_SOC' not found in []
-
-======================================================================
-FAIL: test_unserved_outside_island_rejected (test_loadshift.TestConstraints.test_unserved_outside_island_rejected)
-----------------------------------------------------------------------
-Traceback (most recent call last):
-  File "/tmp/tmp3__inf3r/tests/test_loadshift.py", line 157, in test_unserved_outside_island_rejected
-    self.assertIn("E_BALANCE", codes(
-AssertionError: 'E_BALANCE' not found in []
-
-======================================================================
-FAIL: test_wrong_length_field_rejected (test_loadshift.TestConstraints.test_wrong_length_field_rejected)
-----------------------------------------------------------------------
-Traceback (most recent call last):
-  File "/tmp/tmp3__inf3r/tests/test_loadshift.py", line 180, in test_wrong_length_field_rejected
-    self.assertIn("E_BALANCE", codes(violations))
-AssertionError: 'E_BALANCE' not found in []
+AssertionError: 'E_SOC' not found in ['E_FEEDER', 'E_FEEDER', 'E_FEEDER', 'E_FEEDER', 'E_FEEDER', 'E_FEEDER', 'E_FEEDER', 'E_FEEDER', 'E_FEEDER', 'E_FEEDER', 'E_FEEDER']
 
 ======================================================================
 FAIL: test_dr_called_at_full_rating_in_window (test_loadshift.TestCrossRound.test_dr_called_at_full_rating_in_window)
 ----------------------------------------------------------------------
 Traceback (most recent call last):
-  File "/tmp/tmp3__inf3r/tests/test_loadshift.py", line 415, in test_dr_called_at_full_rating_in_window
+  File "/tmp/stage_nop/tests/test_loadshift.py", line 415, in test_dr_called_at_full_rating_in_window
     self.assertEqual(max(sched["dr_kw"]), 20.0)
 AssertionError: 0.0 != 20.0
+
+======================================================================
+FAIL: test_optimize_v1_compatible_all_rounds (test_loadshift.TestCrossRound.test_optimize_v1_compatible_all_rounds)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/stage_nop/tests/test_loadshift.py", line 369, in test_optimize_v1_compatible_all_rounds
+    self.assertEqual(
+AssertionError: Lists differ: [{'code': 'E_FEEDER', 'slot': 70, 'detail'[833 chars]ap'}] != []
+
+First list contains 11 additional elements.
+First extra element 0:
+{'code': 'E_FEEDER', 'slot': 70, 'detail': 'grid 129.583047 above feeder cap'}
+
+Diff is 918 characters long. Set self.maxDiff to None to see it. : round 4
 
 ======================================================================
 FAIL: test_peak_shaving_and_arbitrage_direction (test_loadshift.TestCrossRound.test_peak_shaving_and_arbitrage_direction)
 ----------------------------------------------------------------------
 Traceback (most recent call last):
-  File "/tmp/tmp3__inf3r/tests/test_loadshift.py", line 402, in test_peak_shaving_and_arbitrage_direction
+  File "/tmp/stage_nop/tests/test_loadshift.py", line 402, in test_peak_shaving_and_arbitrage_direction
     self.assertLess(max(sched["grid_kw"]), net_peak)
 AssertionError: 127.984889 not less than 127.984889
+
+======================================================================
+FAIL: test_second_seed_feasible (test_loadshift.TestCrossRound.test_second_seed_feasible)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/stage_nop/tests/test_loadshift.py", line 376, in test_second_seed_feasible
+    self.assertEqual(ls.validate_schedule(sc, self.config, sched), [])
+AssertionError: Lists differ: [{'code': 'E_FEEDER', 'slot': 70, 'detail'[833 chars]ap'}] != []
+
+First list contains 11 additional elements.
+First extra element 0:
+{'code': 'E_FEEDER', 'slot': 70, 'detail': 'grid 128.385249 above feeder cap'}
+
+Diff is 918 characters long. Set self.maxDiff to None to see it.
 
 ======================================================================
 FAIL: test_migration_bad_capacity (test_loadshift.TestMigration.test_migration_bad_capacity)
 ----------------------------------------------------------------------
 Traceback (most recent call last):
-  File "/tmp/tmp3__inf3r/tests/test_loadshift.py", line 226, in test_migration_bad_capacity
+  File "/tmp/stage_nop/tests/test_loadshift.py", line 226, in test_migration_bad_capacity
     with self.assertRaises(ValueError) as ctx:
 AssertionError: ValueError not raised
 
@@ -276,7 +280,7 @@ AssertionError: ValueError not raised
 FAIL: test_migration_bad_version (test_loadshift.TestMigration.test_migration_bad_version)
 ----------------------------------------------------------------------
 Traceback (most recent call last):
-  File "/tmp/tmp3__inf3r/tests/test_loadshift.py", line 219, in test_migration_bad_version
+  File "/tmp/stage_nop/tests/test_loadshift.py", line 219, in test_migration_bad_version
     with self.assertRaises(ValueError) as ctx:
 AssertionError: ValueError not raised
 
@@ -284,23 +288,15 @@ AssertionError: ValueError not raised
 FAIL: test_v1_to_v3_defaults (test_loadshift.TestMigration.test_v1_to_v3_defaults)
 ----------------------------------------------------------------------
 Traceback (most recent call last):
-  File "/tmp/tmp3__inf3r/tests/test_loadshift.py", line 187, in test_v1_to_v3_defaults
-    self.assertEqual(migrated["version"], 3)
+  File "/tmp/stage_nop/tests/test_loadshift.py", line 188, in test_v1_to_v3_defaults
+    self.assertEqual(migrated["tariff_version"], 3)
 AssertionError: 1 != 3
-
-======================================================================
-FAIL: test_carbon_and_grid_energy (test_loadshift.TestSettlement.test_carbon_and_grid_energy)
-----------------------------------------------------------------------
-Traceback (most recent call last):
-  File "/tmp/tmp3__inf3r/tests/test_loadshift.py", line 304, in test_carbon_and_grid_energy
-    self.assertAlmostEqual(
-AssertionError: 0.0 != 1063.6594001 within 4 places (1063.6594001 difference)
 
 ======================================================================
 FAIL: test_cost_bounds_per_round (test_loadshift.TestSettlement.test_cost_bounds_per_round)
 ----------------------------------------------------------------------
 Traceback (most recent call last):
-  File "/tmp/tmp3__inf3r/tests/test_loadshift.py", line 327, in test_cost_bounds_per_round
+  File "/tmp/stage_nop/tests/test_loadshift.py", line 327, in test_cost_bounds_per_round
     self.assertLessEqual(cost, bound, "round %d" % round_no)
 AssertionError: 315.695077 not less than or equal to 315.0 : round 2
 
@@ -308,12 +304,51 @@ AssertionError: 315.695077 not less than or equal to 315.0 : round 2
 FAIL: test_demand_charge_and_dr_payment (test_loadshift.TestSettlement.test_demand_charge_and_dr_payment)
 ----------------------------------------------------------------------
 Traceback (most recent call last):
-  File "/tmp/tmp3__inf3r/tests/test_loadshift.py", line 312, in test_demand_charge_and_dr_payment
+  File "/tmp/stage_nop/tests/test_loadshift.py", line 312, in test_demand_charge_and_dr_payment
     self.assertAlmostEqual(
 AssertionError: 0.0 != 52.27474735 within 4 places (52.27474735 difference)
 
+======================================================================
+FAIL: test_carbon_ledger_matches_settlement (test_loadshift_extended.TestFacadeExtended.test_carbon_ledger_matches_settlement)
 ----------------------------------------------------------------------
-Ran 55 tests in 0.019s
+Traceback (most recent call last):
+  File "/tmp/stage_nop/tests/test_loadshift_extended.py", line 145, in test_carbon_ledger_matches_settlement
+    self.assertLessEqual(ledger["fraction_used"], 1.0)
+AssertionError: 1.063659 not less than or equal to 1.0
 
-FAILED (failures=32)
-# exit code: 1
+======================================================================
+FAIL: test_feeder_loading_within_cap (test_loadshift_extended.TestFacadeExtended.test_feeder_loading_within_cap)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/stage_nop/tests/test_loadshift_extended.py", line 168, in test_feeder_loading_within_cap
+    self.assertLessEqual(summary["peak_loading_ratio"], 1.0 + 1e-9)
+AssertionError: 1.166847 not less than or equal to 1.000000001
+
+======================================================================
+FAIL: test_resume_round_mismatch_rejected (test_loadshift_extended.TestFacadeExtended.test_resume_round_mismatch_rejected)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/stage_nop/tests/test_loadshift_extended.py", line 203, in test_resume_round_mismatch_rejected
+    with self.assertRaises(ValueError):
+AssertionError: ValueError not raised
+
+======================================================================
+FAIL: test_summarize_schedule_shape (test_loadshift_extended.TestFacadeExtended.test_summarize_schedule_shape)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/stage_nop/tests/test_loadshift_extended.py", line 136, in test_summarize_schedule_shape
+    self.assertGreater(summary["dr_kwh"], 0.0)
+AssertionError: 0.0 not greater than 0.0
+
+======================================================================
+FAIL: test_validate_rejects_ramp_and_carbon_together (test_loadshift_extended.TestFacadeExtended.test_validate_rejects_ramp_and_carbon_together)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/stage_nop/tests/test_loadshift_extended.py", line 211, in test_validate_rejects_ramp_and_carbon_together
+    self.assertIn("E_RAMP", codes)
+AssertionError: 'E_RAMP' not found in ['E_BALANCE', 'E_FEEDER', 'E_FEEDER', 'E_FEEDER', 'E_FEEDER', 'E_FEEDER', 'E_FEEDER', 'E_FEEDER', 'E_FEEDER', 'E_FEEDER', 'E_FEEDER', 'E_FEEDER']
+
+----------------------------------------------------------------------
+Ran 80 tests in 0.038s
+
+FAILED (failures=29, errors=1)

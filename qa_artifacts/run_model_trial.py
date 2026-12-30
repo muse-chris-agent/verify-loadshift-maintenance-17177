@@ -3,14 +3,14 @@
 """Score an isolated model trial implementation.
 
 The trial itself runs outside this repository: a model is given only
-instruction.md, the starter workspace/loadshift.py, and the public
+instruction.md, the starter workspace package, and the public
 seed in a temporary directory, with no access to tests, solution,
 checkpoints, or qa_artifacts. This script scores the resulting file
 afterwards by copying it into an isolated staging tree with the
 verifier suite and running the suite once. Real timestamps and the
 real pass or fail counts are recorded to model_trial_log.jsonl and
 model_trial_report.md. Token usage is recorded as null when unknown;
-it is never estimated or fabricated.
+it is never estimated.
 
 Usage:
     python3 qa_artifacts/run_model_trial.py TRIAL_LOADSHIFT_PY \
@@ -49,6 +49,7 @@ def main():
                             ignore=shutil.ignore_patterns("__pycache__"))
         shutil.copy(args.trial_file, os.path.join(tmp, "workspace", "loadshift.py"))
         shutil.copy(os.path.join(ROOT, "docker-compose.yml"), tmp)
+        shutil.copy(os.path.join(ROOT, "Dockerfile"), tmp)
         proc = subprocess.run(
             [sys.executable, "-m", "unittest", "discover", "-s", "tests"],
             cwd=tmp, capture_output=True, text=True, timeout=600)
@@ -85,7 +86,7 @@ def main():
         "# Isolated model trial report",
         "",
         "Setup: one model attempt in a temporary directory containing",
-        "only instruction.md, the starter loadshift.py, and seed.txt",
+        "only instruction.md, the starter workspace package, and seed.txt",
         "(seed 7). No tests, solution, checkpoints, or qa_artifacts",
         "were available during the attempt. The resulting file was",
         "scored afterwards with qa_artifacts/run_model_trial.py, which",

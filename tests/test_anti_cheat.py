@@ -22,9 +22,11 @@ def read_text(path):
 
 def workspace_sources():
     sources = {}
-    for name in sorted(os.listdir(WORKSPACE)):
-        if name.endswith(".py"):
-            sources[name] = read_text(os.path.join(WORKSPACE, name))
+    for base, _dirs, files in os.walk(WORKSPACE):
+        for name in sorted(files):
+            if name.endswith(".py"):
+                path = os.path.join(base, name)
+                sources[os.path.relpath(path, WORKSPACE)] = read_text(path)
     return sources
 
 
@@ -85,6 +87,30 @@ class TestAntiCheat(unittest.TestCase):
         for name, text in workspace_sources().items():
             for pattern in patterns:
                 self.assertIsNone(pattern.search(text), name)
+
+
+
+class TestComposeLayout(unittest.TestCase):
+    def test_compose_has_database_and_cache_services(self):
+        compose_path = os.path.join(ROOT, "docker-compose.yml")
+        if not os.path.exists(compose_path):
+            self.skipTest("compose file not present in this copy")
+        text = read_text(compose_path)
+        self.assertIn("postgres:16-alpine", text)
+        self.assertIn("redis:7.2-alpine", text)
+        self.assertIn("healthcheck:", text)
+        self.assertIn("internal: true", text)
+        self.assertIn("./db/init:/docker-entrypoint-initdb.d:ro", text)
+
+    def test_dockerfile_packages_only_solver_workspace(self):
+        dockerfile_path = os.path.join(ROOT, "Dockerfile")
+        if not os.path.exists(dockerfile_path):
+            self.skipTest("dockerfile not present in this copy")
+        text = read_text(dockerfile_path)
+        self.assertIn("COPY workspace/", text)
+        for banned in ("COPY tests", "COPY solution", "COPY checkpoints",
+                       "COPY qa_artifacts", "COPY audit"):
+            self.assertNotIn(banned, text)
 
 
 if __name__ == "__main__":

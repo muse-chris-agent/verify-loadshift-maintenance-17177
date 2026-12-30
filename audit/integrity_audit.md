@@ -3,7 +3,7 @@
 ## Isolated model trial
 
 One model trial was run before delivery. The model received only
-instruction.md, the starter workspace/loadshift.py, and seed.txt
+instruction.md, the starter workspace package, and seed.txt
 (seed 7) in a temporary directory, with no access to tests,
 solution, checkpoints, milestones, or qa_artifacts.
 
@@ -34,8 +34,9 @@ to guess.
 
 ## Static scans over the solver workspace
 
-Scans run over the reference-applied workspace/loadshift.py and
-enforced continuously by tests/test_anti_cheat.py:
+Scans run over every Python module in the reference-applied
+workspace package and are enforced continuously by
+tests/test_anti_cheat.py:
 
 - No network or process access: zero occurrences of import socket,
   import urllib, import requests, import subprocess, import http,
@@ -46,28 +47,37 @@ enforced continuously by tests/test_anti_cheat.py:
 - No unseeded randomness or clock: zero occurrences of time.time,
   datetime.now, random.random(, random.choice(. Randomness enters
   only through random.Random(seed) in the scenario generator.
-- Imports limited to hashlib, json, math, random (standard library).
+- Imports limited to the standard library plus the first party
+  ls_*.py workspace modules.
 - Container isolation: the solve service in docker-compose.yml
   mounts only ./workspace:/app with network_mode none; tests,
   solution, checkpoints, and qa_artifacts are not visible to it.
   This is asserted by test_solve_container_isolated_from_verifier.
+  The db (postgres:16-alpine) and cache (redis:7.2-alpine)
+  services run on an internal network with healthchecks and are
+  not reachable from the solve container.
 
 ## Shortcut rejection evidence
 
-- Starter (nop): 55 tests run, 32 failures.
-- Reference patch: 55 of 55 pass. Alternative patch: 55 of 55 pass.
+- Shipped workspace (nop): 80 tests run, 29 failures and 1 error,
+  50 passing, so the baseline shows a real gradient.
+- Reference patch: 80 of 80 pass. Alternative patch: 80 of 80 pass.
+  The reference repairs six workspace modules in place; the
+  alternative binds a table driven dispatch engine through the
+  facade. Patch text similarity between the two is under 0.05.
 - Negative controls rejected 5 of 5: hardcoded seed schedule,
   ignore R3 tariff, relax SOC floor, reserve double count, skip
   carbon cap. See qa_artifacts/negative_rejects.log.
-- Mutation testing: 32 semantic mutants, each listed with its
-  detection result in qa_artifacts/mutation_report.json.
+- Mutation testing: 32 semantic mutants, all 32 detected, each
+  listed with its result in qa_artifacts/mutation_report.json.
 - Checkpoint resume is hash identical to an uninterrupted run, and
   prefix drift, seed mismatch, and round mismatch raise instead of
   silently continuing.
 - Patches are applied by solution/apply_patch.py in pure Python, so
   verification needs no patch or git binary, neither of which is in
-  the python:3.12-slim image. Applier output was diffed byte for
-  byte against GNU patch for both shipped patches and matched.
+  the python:3.12-slim image. solution/solve.sh accepts an optional
+  target root argument and ALT=1 for the alternative patch, and is
+  idempotent for both.
 
 ## Data and licensing
 

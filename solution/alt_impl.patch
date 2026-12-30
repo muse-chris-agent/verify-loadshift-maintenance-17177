@@ -1,344 +1,394 @@
 --- a/workspace/loadshift.py
 +++ b/workspace/loadshift.py
-@@ -1,11 +1,17 @@
+@@ -1,21 +1,12 @@
  # SPDX-License-Identifier: MIT
--"""Microgrid load shifting scheduler: starter skeleton.
+ """Microgrid load shifting scheduler maintained across four rounds.
+ 
+-Round 1: peak shaving and storage arbitrage under time of use
+-tariffs. Round 2: demand response windows and spinning reserve,
+-with reserve never double counted against committed discharge.
+-Round 3: tariff table v3, a derated feeder, fleet EV load, and
+-config migration from v1 to v3. Round 4: a carbon cap and
+-islanded slots that must still serve load, with the round 1
+-entry point kept compatible.
 -
--This starter only wires the public interface. The scheduling logic is
--naive: it serves net load from the grid, never charges or discharges
--storage, never calls demand response, and holds no reserve. Replace
--the bodies with a real implementation that satisfies instruction.md
--across all four evolution rounds.
-+"""Microgrid load shifting scheduler maintained across four rounds.
-+
-+Round 1: peak shaving and storage arbitrage under time of use tariffs.
-+Round 2: demand response windows and spinning reserve, with reserve
-+never double counted against committed discharge.
-+Round 3: tariff table v3, a derated feeder, fleet EV load, and an
-+idempotent config migration from v1 to v3.
-+Round 4: a carbon cap and islanded slots that must still serve load,
-+with the round 1 entry point kept compatible.
-+
-+All data is synthetic and generated from fixed seeds. The verifier
-+recomputes balance, state of charge, ramp, feeder, reserve, and
-+carbon from the schedule itself; self reported totals are not trusted.
+-The package splits along operational lines. Tariff calendars,
+-config schemas, scenario generation, the storage model, reserve
+-sizing, feasibility checks, the settlement ledger, dispatch
+-planning, and schedule snapshots each live in their own module.
+-This facade re-exports the public interface so callers import
+-one module. All data is generated from fixed seeds and every
+-figure is recomputed from the schedule itself.
++This facade binds the public interface to the table driven
++dispatch engine in ls_dispatch_engine. Planning there runs
++greedy tariff rules with slot level repair, then single slot
++local search, while settlement and feasibility figures are
++recomputed from the schedule itself. The round 1 entry point
++stays compatible with every later round.
  """
  
- import hashlib
-@@ -85,12 +91,42 @@
+ import os as _os
+@@ -25,19 +16,14 @@
+ if _HERE not in _sys.path:
+     _sys.path.insert(0, _HERE)
  
+-from ls_checkpoint import make_checkpoint, resume_schedule, schedule_hash
+-from ls_config import default_config, migrate_config
+-from ls_constants import (
++from ls_dispatch_engine import (
+     BALANCE_TOL, DT_HOURS, REASON_CODES, SCHEDULE_FIELDS, SLOTS,
+-    SOC_MAX, SOC_MIN,
++    SOC_MAX, SOC_MIN, default_config, generate_scenario,
++    make_checkpoint, migrate_config, optimize, optimize_v1,
++    required_reserve_kw, resume_schedule, schedule_cost,
++    schedule_hash, settle, summarize_schedule, tariff_table,
++    validate_schedule,
+ )
+-from ls_optimizer import optimize, optimize_v1
+-from ls_reporting import summarize_schedule
+-from ls_reserve import required_reserve_kw
+-from ls_scenario import generate_scenario
+-from ls_settlement import schedule_cost, settle
+-from ls_tariff import tariff_table
+-from ls_validation import validate_schedule
  
- def migrate_config(config):
--    """Starter stub: returns the config unchanged. Implement me."""
--    return dict(config)
-+    """Migrate a v1 or v3 config to v3. Idempotent and side effect free.
+ __all__ = [
+     "SLOTS", "DT_HOURS", "SOC_MIN", "SOC_MAX", "BALANCE_TOL",
+--- /dev/null
++++ b/workspace/ls_dispatch_engine.py
+@@ -0,0 +1,491 @@
++# SPDX-License-Identifier: MIT
++"""Table driven dispatch engine for the microgrid site.
 +
-+    Unknown fields are preserved. Missing v3 fields take the documented
-+    defaults. A v1 tariff_version of 1 is upgraded to 3 by the round 3
-+    rule; an explicitly set tariff_version in a v3 config is kept.
-+    """
++This engine keeps every rule in small lookup tables and plain
++accumulator loops. Tariff bands, config defaults, and schedule
++fields are data first and code second. Planning runs a greedy
++tariff rule pass with slot level repair for feeder, ramp, and
++reserve pressure, then improves the result with single slot
++local search moves that keep the full rule set satisfied.
++"""
++
++import hashlib
++import json
++import math
++import random
++
++SLOTS = 96
++DT_HOURS = 0.25
++SOC_MIN = 0.10
++SOC_MAX = 0.95
++BALANCE_TOL = 1e-6
++REASON_CODES = (
++    "E_BALANCE", "E_SOC", "E_RAMP", "E_FEEDER",
++    "E_RESERVE", "E_CARBON", "E_MIGRATION",
++)
++SCHEDULE_FIELDS = (
++    "grid_kw", "pv_used_kw", "charge_kw", "discharge_kw",
++    "dr_kw", "unserved_kw", "reserve_kw", "soc",
++)
++
++_PRICE_BOOK = {
++    1: ((0.08, 0.16, 0.32), 68, 84),
++    3: ((0.07, 0.18, 0.38), 64, 88),
++}
++
++def _band_index(slot, peak_lo, peak_hi):
++    if peak_lo <= slot < peak_hi:
++        return 2
++    hour = slot // 4
++    return 1 if (7 <= hour < 17 or 21 <= hour < 23) else 0
++
++def tariff_table(version):
++    """Return the 96 slot tariff in currency per kWh for a version."""
++    if version not in _PRICE_BOOK:
++        raise ValueError("E_MIGRATION: unknown tariff version %r" % (version,))
++    prices, peak_lo, peak_hi = _PRICE_BOOK[version]
++    return [prices[_band_index(slot, peak_lo, peak_hi)] for slot in range(SLOTS)]
++
++_CONFIG_ROWS = (
++    ("capacity_kwh", 190.0, 190.0),
++    ("max_charge_kw", 55.0, 55.0),
++    ("max_discharge_kw", 55.0, 55.0),
++    ("initial_soc", 0.50, 0.50),
++    ("tariff_version", 1, 3),
++    ("eta_charge", None, 0.95),
++    ("eta_discharge", None, 0.95),
++    ("ramp_kw_per_slot", None, 80.0),
++    ("reserve_frac", None, 0.10),
++    ("dr_max_kw", None, 20.0),
++    ("dr_price_per_kwh", None, 0.08),
++    ("demand_rate_per_kw", None, 0.35),
++    ("degradation_per_kwh", None, 0.01),
++    ("unserved_penalty_per_kwh", None, 2.50),
++    ("carbon_factor_kg_per_kwh", None, 0.55),
++    ("storage_units", None, 2),
++    ("fleet_ev_count", None, 40),
++)
++
++def default_config(version=3):
++    """Return a fresh config dict at the requested schema version."""
++    if version not in (1, 3):
++        raise ValueError("E_MIGRATION: unknown config version %r" % (version,))
++    column = 1 if version == 1 else 2
++    cfg = {"version": version}
++    for row in _CONFIG_ROWS:
++        if row[column] is not None:
++            cfg[row[0]] = row[column]
++    return cfg
++
++def migrate_config(config):
++    """Migrate a v1 or v3 config to v3. Idempotent, input untouched."""
 +    if not isinstance(config, dict):
 +        raise ValueError("E_MIGRATION: config must be a dict")
 +    version = config.get("version")
 +    if version not in (1, 3):
 +        raise ValueError("E_MIGRATION: unsupported version %r" % (version,))
-+    migrated = dict(config)
-+    defaults = default_config(3)
-+    for key, value in defaults.items():
-+        if key not in migrated:
-+            migrated[key] = value
++    merged = dict(default_config(3))
++    merged.update(config)
++    merged["version"] = 3
 +    if version == 1:
-+        migrated["tariff_version"] = 3
-+    migrated["version"] = 3
++        merged["tariff_version"] = 3
 +    for key in ("capacity_kwh", "max_charge_kw", "max_discharge_kw"):
-+        if not isinstance(migrated[key], (int, float)) or migrated[key] <= 0:
++        value = merged[key]
++        if not isinstance(value, (int, float)) or value <= 0:
 +            raise ValueError("E_MIGRATION: %s must be positive" % key)
-+    if not 0.0 <= migrated["initial_soc"] <= 1.0:
++    if not 0.0 <= merged["initial_soc"] <= 1.0:
 +        raise ValueError("E_MIGRATION: initial_soc outside 0..1")
-+    if migrated["tariff_version"] not in (1, 3):
++    if merged["tariff_version"] not in _PRICE_BOOK:
 +        raise ValueError("E_MIGRATION: unknown tariff_version")
-+    return migrated
- 
- 
- def generate_scenario(seed=7, round_no=4):
--    """Build the deterministic synthetic scenario for one round."""
-+    """Build the deterministic synthetic scenario for one round.
++    return merged
 +
-+    The same seed always yields the same load, photovoltaic, feeder,
-+    and EV profiles. Later rounds layer new rules on the same base
-+    profiles so cross round regressions stay explainable.
-+    """
-     if round_no not in (1, 2, 3, 4):
-         raise ValueError("round_no must be 1..4")
-     rng = random.Random(seed * 1000 + round_no)
-@@ -132,32 +168,162 @@
-     }
- 
- 
-+def _peak_load(scenario):
-+    return max(
-+        scenario["load_kw"][t] + scenario["ev_kw"][t] for t in range(SLOTS))
++def _gauss(hour, center, width, height):
++    return height * math.exp(-((hour - center) ** 2) / width)
 +
++def generate_scenario(seed=7, round_no=4):
++    """Build the deterministic scenario dict for one round."""
++    if round_no not in (1, 2, 3, 4):
++        raise ValueError("round_no must be 1..4")
++    fleet_rng = random.Random(seed * 1000 + round_no)
++    base_rng = random.Random(seed)
++    load, pv = [], []
++    slot = 0
++    while slot < SLOTS:
++        hour = slot / 4.0
++        level = (74.0 + _gauss(hour, 8.5, 6.0, 30.0)
++                 + _gauss(hour, 19.0, 5.0, 52.0)
++                 + base_rng.uniform(-4.0, 4.0))
++        load.append(round(level, 6))
++        solar = _gauss(hour, 12.5, 7.0, 58.0)
++        pv.append(round(max(0.0, solar + base_rng.uniform(-2.0, 2.0)), 6))
++        slot += 1
++    ev = [0.0] * SLOTS
++    if round_no >= 3:
++        for slot in range(68, 92):
++            taper = 1.0 - 0.5 * (slot - 68) / 24.0
++            ev[slot] = round(24.0 * taper + fleet_rng.uniform(-1.0, 1.0), 6)
++    feeder = [128.0 if (round_no >= 3 and 64 <= t < 88) else 200.0
++              for t in range(SLOTS)]
++    return {
++        "seed": seed,
++        "round": round_no,
++        "slots": SLOTS,
++        "load_kw": load,
++        "pv_kw": pv,
++        "ev_kw": ev,
++        "feeder_cap_kw": feeder,
++        "dr_window": list(range(68, 84)) if round_no >= 2 else [],
++        "island_slots": list(range(60, 64)) if round_no >= 4 else [],
++        "carbon_cap_kg": 1000.0 if round_no >= 4 else None,
++        "tariff_version": 3 if round_no >= 3 else 1,
++        "storage_units": 2,
++        "fleet_ev_count": 40 if round_no >= 3 else 0,
++    }
 +
- def required_reserve_kw(scenario, config):
--    """Starter stub: no reserve. Implement me."""
--    return 0.0
-+    """Spinning reserve owed in each non island slot, in kW."""
++def required_reserve_kw(scenario, config):
++    """Spinning reserve owed in each grid connected slot, in kW."""
 +    if scenario["round"] < 2:
 +        return 0.0
-+    return config["reserve_frac"] * _peak_load(scenario)
++    peak = max(scenario["load_kw"][t] + scenario["ev_kw"][t]
++               for t in range(SLOTS))
++    return config["reserve_frac"] * peak
 +
++def validate_schedule(scenario, config, schedule):
++    """Recompute every invariant. Return a list of violations."""
++    cfg = migrate_config(config)
++    found = []
 +
-+def _violation(code, slot, detail):
-+    return {"code": code, "slot": slot, "detail": detail}
++    def add(code, slot, detail):
++        found.append({"code": code, "slot": slot, "detail": detail})
 +
-+
-+_SCHEDULE_FIELDS = (
-+    "grid_kw", "pv_used_kw", "charge_kw", "discharge_kw",
-+    "dr_kw", "unserved_kw", "reserve_kw", "soc",
-+)
- 
- 
- def validate_schedule(scenario, config, schedule):
--    """Starter stub: accepts everything. Implement me."""
--    return []
-+    """Recompute every invariant. Return a list of violations.
-+
-+    An empty list means the schedule is feasible. Each violation
-+    carries one of the fixed reason codes and the offending slot
-+    (slot -1 for whole horizon rules such as the carbon cap).
-+    """
-+    config = migrate_config(config)
-+    violations = []
-+    for field in _SCHEDULE_FIELDS:
++    for field in SCHEDULE_FIELDS:
 +        values = schedule.get(field) if isinstance(schedule, dict) else None
 +        if not isinstance(values, list) or len(values) != SLOTS:
-+            violations.append(_violation(
-+                "E_BALANCE", -1, "field %s must hold 96 values" % field))
-+    if violations:
-+        return violations
++            add("E_BALANCE", -1, "field %s must hold 96 values" % field)
++    if found:
++        return found
 +    island = set(scenario["island_slots"])
-+    dr_window = set(scenario["dr_window"])
-+    reserve_required = required_reserve_kw(scenario, config)
-+    soc_prev = config["initial_soc"]
++    window = set(scenario["dr_window"])
++    owed = required_reserve_kw(scenario, cfg)
++    soc_prev = cfg["initial_soc"]
 +    grid_prev = None
-+    carbon_kg = 0.0
++    carbon = 0.0
++    for t in range(SLOTS):
++        row = {field: schedule[field][t] for field in SCHEDULE_FIELDS}
++        supply = (row["grid_kw"] + row["pv_used_kw"] + row["discharge_kw"]
++                  + row["dr_kw"] + row["unserved_kw"])
++        demand = scenario["load_kw"][t] + scenario["ev_kw"][t] + row["charge_kw"]
++        if abs(supply - demand) > BALANCE_TOL:
++            add("E_BALANCE", t, "supply minus demand %.9f" % (supply - demand))
++        if row["grid_kw"] < -BALANCE_TOL or row["pv_used_kw"] < -BALANCE_TOL:
++            add("E_BALANCE", t, "negative supply")
++        if row["pv_used_kw"] > scenario["pv_kw"][t] + 1e-9:
++            add("E_BALANCE", t, "pv above forecast")
++        if t in island and abs(row["grid_kw"]) > BALANCE_TOL:
++            add("E_FEEDER", t, "grid used while islanded")
++        if t not in island and row["unserved_kw"] > BALANCE_TOL:
++            add("E_BALANCE", t, "unserved load outside island slots")
++        if row["charge_kw"] < -BALANCE_TOL or row["discharge_kw"] < -BALANCE_TOL:
++            add("E_SOC", t, "negative storage power")
++        if row["dr_kw"] < -BALANCE_TOL or row["reserve_kw"] < -BALANCE_TOL:
++            add("E_RESERVE", t, "negative dr or reserve")
++        if row["unserved_kw"] < -BALANCE_TOL:
++            add("E_BALANCE", t, "negative unserved")
++        if t in island and row["reserve_kw"] > BALANCE_TOL:
++            add("E_RESERVE", t, "reserve reported while islanded")
++        if row["charge_kw"] > BALANCE_TOL and row["discharge_kw"] > BALANCE_TOL:
++            add("E_SOC", t, "charge and discharge in the same slot")
++        if row["charge_kw"] > cfg["max_charge_kw"] + 1e-9:
++            add("E_SOC", t, "charge above rating")
++        if row["discharge_kw"] > cfg["max_discharge_kw"] + 1e-9:
++            add("E_SOC", t, "discharge above rating")
++        expected = soc_prev + (
++            row["charge_kw"] * cfg["eta_charge"]
++            - row["discharge_kw"] / cfg["eta_discharge"]
++        ) * DT_HOURS / cfg["capacity_kwh"]
++        if abs(row["soc"] - expected) > 1e-6:
++            add("E_SOC", t, "soc dynamics mismatch %.9f" % (row["soc"] - expected))
++        if row["soc"] < SOC_MIN - 1e-9 or row["soc"] > SOC_MAX + 1e-9:
++            add("E_SOC", t, "soc %.6f outside band" % row["soc"])
++        soc_prev = row["soc"]
++        if grid_prev is not None and abs(row["grid_kw"] - grid_prev) > (
++                cfg["ramp_kw_per_slot"] + 1e-9):
++            add("E_RAMP", t, "grid ramp %.6f" % (row["grid_kw"] - grid_prev))
++        grid_prev = row["grid_kw"]
++        if row["grid_kw"] > scenario["feeder_cap_kw"][t] + 1e-9:
++            add("E_FEEDER", t, "grid %.6f above feeder cap" % row["grid_kw"])
++        if row["dr_kw"] > BALANCE_TOL and t not in window:
++            add("E_RESERVE", t, "dr outside window")
++        if row["dr_kw"] > cfg["dr_max_kw"] + 1e-9:
++            add("E_RESERVE", t, "dr above rating")
++        if t not in island and owed > 0.0:
++            if row["reserve_kw"] < owed - 1e-9:
++                add("E_RESERVE", t, "reserve %.6f below required" % row["reserve_kw"])
++            spare_dr = (cfg["dr_max_kw"] - row["dr_kw"]) if t in window else 0.0
++            spare = (cfg["max_discharge_kw"] - row["discharge_kw"]) + spare_dr
++            if row["reserve_kw"] > spare + 1e-9:
++                add("E_RESERVE", t, "reserve double counted against discharge")
++            stored = (row["soc"] - SOC_MIN) * cfg["capacity_kwh"] * cfg["eta_discharge"]
++            if row["reserve_kw"] * DT_HOURS > stored + 1e-9:
++                add("E_RESERVE", t, "reserve energy above stored headroom")
++        carbon += row["grid_kw"] * DT_HOURS * cfg["carbon_factor_kg_per_kwh"]
++    cap = scenario.get("carbon_cap_kg")
++    if cap is not None and carbon > cap + 1e-9:
++        add("E_CARBON", -1, "carbon %.6f kg above cap" % carbon)
++    return found
++
++def settle(scenario, config, schedule):
++    """Recompute the settlement breakdown from the schedule alone."""
++    cfg = migrate_config(config)
++    prices = tariff_table(scenario["tariff_version"])
++    totals = {"energy": 0.0, "dr": 0.0, "wear": 0.0, "unserved": 0.0,
++              "grid": 0.0, "peak": 0.0}
 +    for t in range(SLOTS):
 +        grid = schedule["grid_kw"][t]
-+        pv_used = schedule["pv_used_kw"][t]
-+        charge = schedule["charge_kw"][t]
-+        discharge = schedule["discharge_kw"][t]
-+        dr = schedule["dr_kw"][t]
-+        unserved = schedule["unserved_kw"][t]
-+        reserve = schedule["reserve_kw"][t]
-+        soc = schedule["soc"][t]
-+        supply = grid + pv_used + discharge + dr + unserved
-+        demand = scenario["load_kw"][t] + scenario["ev_kw"][t] + charge
-+        if abs(supply - demand) > BALANCE_TOL:
-+            violations.append(_violation(
-+                "E_BALANCE", t, "supply minus demand %.9f" % (supply - demand)))
-+        if grid < -BALANCE_TOL or pv_used < -BALANCE_TOL:
-+            violations.append(_violation("E_BALANCE", t, "negative supply"))
-+        if pv_used > scenario["pv_kw"][t] + 1e-9:
-+            violations.append(_violation("E_BALANCE", t, "pv above forecast"))
-+        if t in island and abs(grid) > BALANCE_TOL:
-+            violations.append(_violation("E_FEEDER", t, "grid used while islanded"))
-+        if t not in island and unserved > BALANCE_TOL:
-+            violations.append(_violation(
-+                "E_BALANCE", t, "unserved load outside island slots"))
-+        if charge < -BALANCE_TOL or discharge < -BALANCE_TOL:
-+            violations.append(_violation("E_SOC", t, "negative storage power"))
-+        if dr < -BALANCE_TOL or reserve < -BALANCE_TOL:
-+            violations.append(_violation("E_RESERVE", t, "negative dr or reserve"))
-+        if unserved < -BALANCE_TOL:
-+            violations.append(_violation("E_BALANCE", t, "negative unserved"))
-+        if t in island and reserve > BALANCE_TOL:
-+            violations.append(_violation(
-+                "E_RESERVE", t, "reserve reported while islanded"))
-+        if charge > BALANCE_TOL and discharge > BALANCE_TOL:
-+            violations.append(_violation(
-+                "E_SOC", t, "charge and discharge in the same slot"))
-+        if charge > config["max_charge_kw"] + 1e-9:
-+            violations.append(_violation("E_SOC", t, "charge above rating"))
-+        if discharge > config["max_discharge_kw"] + 1e-9:
-+            violations.append(_violation("E_SOC", t, "discharge above rating"))
-+        expected_soc = soc_prev + (
-+            charge * config["eta_charge"]
-+            - discharge / config["eta_discharge"]
-+        ) * DT_HOURS / config["capacity_kwh"]
-+        if abs(soc - expected_soc) > 1e-6:
-+            violations.append(_violation(
-+                "E_SOC", t, "soc dynamics mismatch %.9f" % (soc - expected_soc)))
-+        if soc < SOC_MIN - 1e-9 or soc > SOC_MAX + 1e-9:
-+            violations.append(_violation("E_SOC", t, "soc %.6f outside band" % soc))
-+        soc_prev = soc
-+        if grid_prev is not None and abs(grid - grid_prev) > (
-+                config["ramp_kw_per_slot"] + 1e-9):
-+            violations.append(_violation(
-+                "E_RAMP", t, "grid ramp %.6f" % (grid - grid_prev)))
-+        grid_prev = grid
-+        if grid > scenario["feeder_cap_kw"][t] + 1e-9:
-+            violations.append(_violation(
-+                "E_FEEDER", t, "grid %.6f above feeder cap" % grid))
-+        if dr > BALANCE_TOL and t not in dr_window:
-+            violations.append(_violation("E_RESERVE", t, "dr outside window"))
-+        if dr > config["dr_max_kw"] + 1e-9:
-+            violations.append(_violation("E_RESERVE", t, "dr above rating"))
-+        if t not in island and reserve_required > 0.0:
-+            if reserve < reserve_required - 1e-9:
-+                violations.append(_violation(
-+                    "E_RESERVE", t, "reserve %.6f below required" % reserve))
-+            dr_headroom = (config["dr_max_kw"] - dr) if t in dr_window else 0.0
-+            headroom = (config["max_discharge_kw"] - discharge) + dr_headroom
-+            if reserve > headroom + 1e-9:
-+                violations.append(_violation(
-+                    "E_RESERVE", t, "reserve double counted against discharge"))
-+            energy_headroom = (
-+                (soc - SOC_MIN) * config["capacity_kwh"]
-+                * config["eta_discharge"])
-+            if reserve * DT_HOURS > energy_headroom + 1e-9:
-+                violations.append(_violation(
-+                    "E_RESERVE", t, "reserve energy above stored headroom"))
-+        carbon_kg += grid * DT_HOURS * config["carbon_factor_kg_per_kwh"]
-+    cap = scenario.get("carbon_cap_kg")
-+    if cap is not None and carbon_kg > cap + 1e-9:
-+        violations.append(_violation(
-+            "E_CARBON", -1, "carbon %.6f kg above cap" % carbon_kg))
-+    return violations
- 
- 
- def settle(scenario, config, schedule):
--    """Starter stub: energy cost only. Implement me."""
-+    """Recompute the settlement breakdown from the schedule alone."""
-+    config = migrate_config(config)
-     tariff = tariff_table(scenario["tariff_version"])
-     energy = sum(
-         schedule["grid_kw"][t] * DT_HOURS * tariff[t] for t in range(SLOTS))
-+    dr_payment = sum(schedule["dr_kw"]) * DT_HOURS * config["dr_price_per_kwh"]
-+    degradation = sum(
-+        schedule["charge_kw"][t] + schedule["discharge_kw"][t]
-+        for t in range(SLOTS)) * DT_HOURS * config["degradation_per_kwh"]
-+    unserved = sum(schedule["unserved_kw"]) * DT_HOURS
-+    unserved_cost = unserved * config["unserved_penalty_per_kwh"]
-+    peak_grid = max(schedule["grid_kw"])
-+    demand_charge = peak_grid * config["demand_rate_per_kw"]
-+    grid_kwh = sum(schedule["grid_kw"]) * DT_HOURS
-+    carbon_kg = grid_kwh * config["carbon_factor_kg_per_kwh"]
-+    total = energy + dr_payment + degradation + unserved_cost + demand_charge
-     return {
-         "energy_cost": round(energy, 6),
--        "dr_payment": 0.0,
--        "degradation_cost": 0.0,
--        "unserved_kwh": 0.0,
--        "unserved_cost": 0.0,
--        "peak_grid_kw": round(max(schedule["grid_kw"]), 6),
--        "demand_charge": 0.0,
--        "grid_kwh": round(sum(schedule["grid_kw"]) * DT_HOURS, 6),
--        "carbon_kg": 0.0,
--        "total_cost": round(energy, 6),
-+        "dr_payment": round(dr_payment, 6),
-+        "degradation_cost": round(degradation, 6),
-+        "unserved_kwh": round(unserved, 6),
-+        "unserved_cost": round(unserved_cost, 6),
-+        "peak_grid_kw": round(peak_grid, 6),
-+        "demand_charge": round(demand_charge, 6),
-+        "grid_kwh": round(grid_kwh, 6),
-+        "carbon_kg": round(carbon_kg, 6),
-+        "total_cost": round(total, 6),
-     }
- 
- 
-@@ -165,64 +331,228 @@
-     return settle(scenario, config, schedule)["total_cost"]
- 
- 
-+def _slot_flows(scenario, config, t, charge, discharge, dr):
-+    """Return (grid, pv_used, unserved) for one slot, or None."""
-+    demand = (
-+        scenario["load_kw"][t] + scenario["ev_kw"][t]
-+        + charge - discharge - dr)
-+    if demand < -1e-9:
-+        return None
-+    demand = max(0.0, demand)
-+    if t in scenario["island_slots"]:
-+        pv_used = min(scenario["pv_kw"][t], demand)
-+        return 0.0, pv_used, demand - pv_used
-+    pv_used = min(scenario["pv_kw"][t], demand)
-+    grid = demand - pv_used
-+    if grid > scenario["feeder_cap_kw"][t] + 1e-9:
-+        return None
-+    return grid, pv_used, 0.0
++        totals["energy"] += grid * DT_HOURS * prices[t]
++        totals["dr"] += schedule["dr_kw"][t] * DT_HOURS
++        totals["wear"] += (schedule["charge_kw"][t]
++                            + schedule["discharge_kw"][t]) * DT_HOURS
++        totals["unserved"] += schedule["unserved_kw"][t] * DT_HOURS
++        totals["grid"] += grid * DT_HOURS
++        totals["peak"] = max(totals["peak"], grid)
++    figures = {
++        "energy_cost": totals["energy"],
++        "dr_payment": totals["dr"] * cfg["dr_price_per_kwh"],
++        "degradation_cost": totals["wear"] * cfg["degradation_per_kwh"],
++        "unserved_kwh": totals["unserved"],
++        "unserved_cost": totals["unserved"] * cfg["unserved_penalty_per_kwh"],
++        "peak_grid_kw": totals["peak"],
++        "demand_charge": totals["peak"] * cfg["demand_rate_per_kw"],
++        "grid_kwh": totals["grid"],
++        "carbon_kg": totals["grid"] * cfg["carbon_factor_kg_per_kwh"],
++    }
++    figures["total_cost"] = (
++        figures["energy_cost"] + figures["dr_payment"]
++        + figures["degradation_cost"] + figures["unserved_cost"]
++        + figures["demand_charge"])
++    return {name: round(value, 6) for name, value in figures.items()}
 +
++def schedule_cost(scenario, config, schedule):
++    """Return the settlement total for one schedule."""
++    return settle(scenario, config, schedule)["total_cost"]
 +
-+def _rebuild(scenario, config, actions):
-+    reserve_required = required_reserve_kw(scenario, config)
-+    soc = config["initial_soc"]
-+    records = []
-+    for t, (charge, discharge, dr) in enumerate(actions):
-+        flows = _slot_flows(scenario, config, t, charge, discharge, dr)
++def _flows(scenario, slot, charge, discharge, dr):
++    """Return grid, solar taken, and unserved for one slot or None."""
++    remaining = (scenario["load_kw"][slot] + scenario["ev_kw"][slot]
++                 + charge - discharge - dr)
++    if remaining < -1e-9:
++        return None
++    remaining = max(0.0, remaining)
++    solar = min(scenario["pv_kw"][slot], remaining)
++    if slot in scenario["island_slots"]:
++        return 0.0, solar, remaining - solar
++    grid = remaining - solar
++    if grid > scenario["feeder_cap_kw"][slot] + 1e-9:
++        return None
++    return grid, solar, 0.0
++
++def _materialize(scenario, cfg, moves):
++    """Turn per slot storage and response moves into a schedule."""
++    owed = required_reserve_kw(scenario, cfg)
++    soc = cfg["initial_soc"]
++    columns = {field: [] for field in SCHEDULE_FIELDS}
++    for slot, (charge, discharge, dr) in enumerate(moves):
++        flows = _flows(scenario, slot, charge, discharge, dr)
 +        if flows is None:
 +            return None
-+        grid, pv_used, unserved = flows
-+        soc = soc + (charge * config["eta_charge"]
-+                     - discharge / config["eta_discharge"]) * DT_HOURS / config["capacity_kwh"]
-+        records.append({
-+            "grid_kw": grid, "pv_used_kw": pv_used, "charge_kw": charge,
-+            "discharge_kw": discharge, "dr_kw": dr, "unserved_kw": unserved,
-+            "reserve_kw": 0.0 if t in scenario["island_slots"] else reserve_required,
++        grid, solar, unserved = flows
++        soc = soc + (charge * cfg["eta_charge"]
++                     - discharge / cfg["eta_discharge"]) * DT_HOURS / cfg["capacity_kwh"]
++        values = {
++            "grid_kw": grid, "pv_used_kw": solar, "charge_kw": charge,
++            "discharge_kw": discharge, "dr_kw": dr,
++            "unserved_kw": unserved,
++            "reserve_kw": 0.0 if slot in scenario["island_slots"] else owed,
 +            "soc": soc,
-+        })
-+    return {field: [round(rec[field], 9) for rec in records]
-+            for field in _SCHEDULE_FIELDS}
++        }
++        for field in SCHEDULE_FIELDS:
++            columns[field].append(round(values[field], 9))
++    return columns
 +
-+
- def optimize(scenario, config=None):
--    """Starter stub: grid serves net load, storage idle. Implement me."""
--    grid = []
--    pv_used = []
-+    """Alternative solver: greedy tariff rules plus local search.
-+
-+    A first pass charges in cheap slots, discharges in peak slots,
-+    calls demand response in its window, and repairs feeder, ramp,
-+    and reserve pressure slot by slot. Local search then tries
-+    single slot action changes, keeping a change only when the full
-+    validator still passes and settlement cost improves.
-+    """
-+    config = migrate_config(config if config is not None else default_config(3))
-+    tariff = tariff_table(scenario["tariff_version"])
-+    reserve_required = required_reserve_kw(scenario, config)
-+    capacity = config["capacity_kwh"]
++def optimize(scenario, config=None):
++    """Plan dispatch with greedy tariff rules plus local search."""
++    cfg = migrate_config(config if config is not None else default_config(3))
++    prices = tariff_table(scenario["tariff_version"])
++    owed = required_reserve_kw(scenario, cfg)
++    capacity = cfg["capacity_kwh"]
 +    soc_floor = SOC_MIN + (
-+        reserve_required * DT_HOURS / (capacity * config["eta_discharge"])
-+        if reserve_required else 0.0)
-+    actions = []
-+    soc = config["initial_soc"]
++        owed * DT_HOURS / (capacity * cfg["eta_discharge"]) if owed else 0.0)
++    moves = []
++    soc = cfg["initial_soc"]
 +    grid_prev = None
-     for t in range(SLOTS):
--        demand = scenario["load_kw"][t] + scenario["ev_kw"][t]
--        used = min(scenario["pv_kw"][t], demand)
--        pv_used.append(used)
--        grid.append(demand - used)
--    zeros = [0.0] * SLOTS
--    return {
--        "grid_kw": grid,
--        "pv_used_kw": pv_used,
--        "charge_kw": list(zeros),
--        "discharge_kw": list(zeros),
--        "dr_kw": list(zeros),
--        "unserved_kw": list(zeros),
--        "reserve_kw": list(zeros),
--        "soc": [0.50] * SLOTS,
--    }
++    for t in range(SLOTS):
 +        island = t in scenario["island_slots"]
-+        dr = config["dr_max_kw"] if (
-+            t in scenario["dr_window"] and tariff[t] >= 0.30) else 0.0
++        dr = cfg["dr_max_kw"] if (
++            t in scenario["dr_window"] and prices[t] >= 0.30) else 0.0
 +        net = scenario["load_kw"][t] + scenario["ev_kw"][t] - scenario["pv_kw"][t]
 +        charge = discharge = 0.0
 +        if island:
-+            discharge = min(config["max_discharge_kw"], max(0.0, net - dr))
-+        elif tariff[t] <= 0.08 and soc < 0.90:
++            discharge = min(cfg["max_discharge_kw"], max(0.0, net - dr))
++        elif prices[t] <= 0.08 and soc < 0.90:
 +            charge = 40.0
-+        elif tariff[t] >= 0.30:
++        elif prices[t] >= 0.30:
 +            discharge = 40.0
 +        elif net > 105.0:
 +            discharge = min(40.0, net - 105.0)
@@ -346,32 +396,28 @@
 +            charge = 30.0
 +        if not island and soc < soc_floor + 0.03:
 +            discharge = 0.0
-+            charge = min(config["max_charge_kw"],
++            charge = min(cfg["max_charge_kw"],
 +                         (soc_floor + 0.03 - soc) * capacity
-+                         / (DT_HOURS * config["eta_charge"]))
++                         / (DT_HOURS * cfg["eta_charge"]))
 +        if not island and any((t + k) in scenario["island_slots"] for k in range(1, 13)) and soc < 0.93:
 +            discharge = 0.0
 +            charge = max(charge, 50.0)
-+        # Feeder repair: discharge or call DR until grid fits the cap.
-+        for _ in range(8):
-+            flows = _slot_flows(scenario, config, t, charge, discharge, dr)
-+            if flows is not None:
++        for _attempt in range(8):
++            if _flows(scenario, t, charge, discharge, dr) is not None:
 +                break
 +            if charge > 0:
 +                charge = max(0.0, charge - 10.0)
-+            elif t in scenario["dr_window"] and dr < config["dr_max_kw"]:
-+                dr = config["dr_max_kw"]
++            elif t in scenario["dr_window"] and dr < cfg["dr_max_kw"]:
++                dr = cfg["dr_max_kw"]
 +            else:
-+                discharge = min(config["max_discharge_kw"], discharge + 10.0)
-+        # Reserve repair: committed discharge must leave headroom.
-+        if not island and reserve_required > 0:
-+            dr_head = (config["dr_max_kw"] - dr) if t in scenario["dr_window"] else 0.0
-+            cap_discharge = config["max_discharge_kw"] - reserve_required + dr_head
-+            discharge = min(discharge, max(0.0, cap_discharge))
-+        # SOC band repair.
-+        for _ in range(12):
-+            soc_next = soc + (charge * config["eta_charge"]
-+                              - discharge / config["eta_discharge"]) * DT_HOURS / capacity
++                discharge = min(cfg["max_discharge_kw"], discharge + 10.0)
++        if not island and owed > 0:
++            spare_dr = (cfg["dr_max_kw"] - dr) if t in scenario["dr_window"] else 0.0
++            discharge = min(discharge, max(
++                0.0, cfg["max_discharge_kw"] - owed + spare_dr))
++        for _attempt in range(12):
++            soc_next = soc + (charge * cfg["eta_charge"]
++                              - discharge / cfg["eta_discharge"]) * DT_HOURS / capacity
 +            if soc_next > SOC_MAX and charge > 0:
 +                charge = max(0.0, charge - 5.0)
 +            elif soc_next < soc_floor and discharge > 0 and not island:
@@ -380,133 +426,125 @@
 +                discharge = max(0.0, discharge - 5.0)
 +            else:
 +                break
-+        # Ramp repair against the previous grid level.
-+        for _ in range(16):
-+            flows = _slot_flows(scenario, config, t, charge, discharge, dr)
++        for _attempt in range(16):
++            flows = _flows(scenario, t, charge, discharge, dr)
 +            if flows is None:
 +                if charge > 0:
 +                    charge = max(0.0, charge - 5.0)
 +                    continue
-+                discharge = min(config["max_discharge_kw"], discharge + 5.0)
++                discharge = min(cfg["max_discharge_kw"], discharge + 5.0)
 +                continue
 +            grid = flows[0]
-+            if grid_prev is None or abs(grid - grid_prev) <= config["ramp_kw_per_slot"]:
++            if grid_prev is None or abs(grid - grid_prev) <= cfg["ramp_kw_per_slot"]:
 +                break
 +            if grid > grid_prev:
 +                if charge > 0:
 +                    charge = max(0.0, charge - 5.0)
 +                else:
-+                    discharge = min(config["max_discharge_kw"], discharge + 5.0)
++                    discharge = min(cfg["max_discharge_kw"], discharge + 5.0)
 +            else:
 +                if discharge > 0:
 +                    discharge = max(0.0, discharge - 5.0)
 +                else:
-+                    charge = min(config["max_charge_kw"], charge + 5.0)
-+        flows = _slot_flows(scenario, config, t, charge, discharge, dr)
++                    charge = min(cfg["max_charge_kw"], charge + 5.0)
++        flows = _flows(scenario, t, charge, discharge, dr)
 +        if flows is None:
 +            raise ValueError("no feasible schedule at slot %d" % t)
 +        grid_prev = flows[0]
-+        soc = soc + (charge * config["eta_charge"]
-+                     - discharge / config["eta_discharge"]) * DT_HOURS / capacity
-+        actions.append([charge, discharge, dr])
-+    schedule = _rebuild(scenario, config, actions)
++        soc = soc + (charge * cfg["eta_charge"]
++                     - discharge / cfg["eta_discharge"]) * DT_HOURS / capacity
++        moves.append([charge, discharge, dr])
++    schedule = _materialize(scenario, cfg, moves)
 +    if schedule is None:
 +        raise ValueError("greedy pass did not reach a feasible schedule")
 +
 +    def score(candidate):
-+        penalty = 500.0 * len(validate_schedule(scenario, config, candidate))
-+        return schedule_cost(scenario, config, candidate) + penalty
++        penalty = 500.0 * len(validate_schedule(scenario, cfg, candidate))
++        return schedule_cost(scenario, cfg, candidate) + penalty
 +
-+    best_cost = score(schedule)
-+    for _pass in range(4):
++    best = score(schedule)
++    for _pass_no in range(4):
 +        improved = False
 +        for t in range(SLOTS):
-+            for field_index, delta in ((0, 10.0), (0, -10.0), (1, 10.0), (1, -10.0)):
-+                trial = [list(a) for a in actions]
-+                trial[t][field_index] = max(0.0, trial[t][field_index] + delta)
++            for index, delta in ((0, 10.0), (0, -10.0), (1, 10.0), (1, -10.0)):
++                trial = [list(move) for move in moves]
++                trial[t][index] = max(0.0, trial[t][index] + delta)
 +                if trial[t][0] > 0 and trial[t][1] > 0:
 +                    continue
-+                candidate = _rebuild(scenario, config, trial)
++                candidate = _materialize(scenario, cfg, trial)
 +                if candidate is None:
 +                    continue
 +                cost = score(candidate)
-+                if cost < best_cost - 1e-9:
-+                    actions, schedule, best_cost = trial, candidate, cost
++                if cost < best - 1e-9:
++                    moves, schedule, best = trial, candidate, cost
 +                    improved = True
 +        if not improved:
 +            break
-+    if validate_schedule(scenario, config, schedule):
++    if validate_schedule(scenario, cfg, schedule):
 +        raise ValueError("local search did not reach a feasible schedule")
 +    return schedule
- 
- 
- def optimize_v1(scenario):
-     """Round 1 entry point kept compatible for old callers."""
--    return optimize(scenario)
-+    config = migrate_config(default_config(1))
-+    config["tariff_version"] = scenario["tariff_version"]
-+    return optimize(scenario, config)
- 
- 
- def schedule_hash(schedule):
-     """Stable hash over the rounded schedule values."""
--    fields = (
--        "grid_kw", "pv_used_kw", "charge_kw", "discharge_kw",
--        "dr_kw", "unserved_kw", "reserve_kw", "soc",
--    )
-     payload = {
-         field: [round(float(v), 9) for v in schedule[field]]
--        for field in fields
-+        for field in _SCHEDULE_FIELDS
-     }
-     text = json.dumps(payload, sort_keys=True, separators=(",", ":"))
-     return hashlib.sha256(text.encode("utf-8")).hexdigest()
- 
- 
- def make_checkpoint(scenario, config, schedule, upto_slot):
--    """Starter stub: prefix snapshot without drift checks."""
--    fields = (
--        "grid_kw", "pv_used_kw", "charge_kw", "discharge_kw",
--        "dr_kw", "unserved_kw", "reserve_kw", "soc",
--    )
++
++def optimize_v1(scenario):
++    """Round 1 entry point kept compatible for old callers."""
++    cfg = migrate_config(default_config(1))
++    cfg["tariff_version"] = scenario["tariff_version"]
++    return optimize(scenario, cfg)
++
++def schedule_hash(schedule):
++    """Stable hash over the rounded schedule values."""
++    payload = {
++        field: [round(float(v), 9) for v in schedule[field]]
++        for field in SCHEDULE_FIELDS
++    }
++    text = json.dumps(payload, sort_keys=True, separators=(",", ":"))
++    return hashlib.sha256(text.encode("utf-8")).hexdigest()
++
++def make_checkpoint(scenario, config, schedule, upto_slot):
 +    """Snapshot a schedule prefix so a later run can resume from it."""
 +    if not 0 < upto_slot <= SLOTS:
 +        raise ValueError("upto_slot must be in 1..96")
 +    prefix = {field: list(schedule[field][:upto_slot])
-+              for field in _SCHEDULE_FIELDS}
-     return {
-         "seed": scenario["seed"],
-         "round": scenario["round"],
-         "upto_slot": upto_slot,
-         "soc_at_checkpoint": schedule["soc"][upto_slot - 1],
--        "prefix": {f: list(schedule[f][:upto_slot]) for f in fields},
--        "prefix_hash": "",
++              for field in SCHEDULE_FIELDS}
++    padded = {field: prefix[field] + [0.0] * (SLOTS - upto_slot)
++              for field in SCHEDULE_FIELDS}
++    return {
++        "seed": scenario["seed"],
++        "round": scenario["round"],
++        "upto_slot": upto_slot,
++        "soc_at_checkpoint": schedule["soc"][upto_slot - 1],
 +        "prefix": prefix,
-+        "prefix_hash": schedule_hash(
-+            {field: prefix[field] + [0.0] * (SLOTS - upto_slot)
-+             for field in _SCHEDULE_FIELDS}),
-         "full_hash": schedule_hash(schedule),
-     }
- 
- 
- def resume_schedule(checkpoint, scenario, config=None):
--    """Starter stub: reruns optimize without checking the prefix."""
--    return optimize(scenario, config)
-+    """Resume from a checkpoint and return the full schedule.
++        "prefix_hash": schedule_hash(padded),
++        "full_hash": schedule_hash(schedule),
++    }
 +
-+    The deterministic solver is replayed and the checkpoint prefix
-+    must match the replayed prefix exactly; a mismatch raises
-+    ValueError instead of silently drifting. The returned schedule
-+    is hash identical to an uninterrupted run.
-+    """
++def resume_schedule(checkpoint, scenario, config=None):
++    """Replay planning and verify the snapshot before returning."""
 +    if checkpoint["seed"] != scenario["seed"] or (
 +            checkpoint["round"] != scenario["round"]):
 +        raise ValueError("checkpoint does not match scenario")
 +    schedule = optimize(scenario, config)
 +    upto = checkpoint["upto_slot"]
-+    for field in _SCHEDULE_FIELDS:
++    for field in SCHEDULE_FIELDS:
 +        if schedule[field][:upto] != checkpoint["prefix"][field]:
 +            raise ValueError("checkpoint prefix drift in %s" % field)
 +    if schedule_hash(schedule) != checkpoint["full_hash"]:
 +        raise ValueError("checkpoint full hash drift")
 +    return schedule
++
++def summarize_schedule(scenario, schedule):
++    """Summarize one schedule against its scenario."""
++    grid = schedule["grid_kw"]
++    peak_slot = max(range(SLOTS), key=lambda t: grid[t])
++    return {
++        "seed": scenario["seed"],
++        "round": scenario["round"],
++        "grid_kwh": round(sum(grid) * DT_HOURS, 6),
++        "peak_grid_kw": round(grid[peak_slot], 6),
++        "peak_grid_slot": peak_slot,
++        "pv_used_kwh": round(sum(schedule["pv_used_kw"]) * DT_HOURS, 6),
++        "charge_kwh": round(sum(schedule["charge_kw"]) * DT_HOURS, 6),
++        "discharge_kwh": round(sum(schedule["discharge_kw"]) * DT_HOURS, 6),
++        "dr_kwh": round(sum(schedule["dr_kw"]) * DT_HOURS, 6),
++        "unserved_kwh": round(sum(schedule["unserved_kw"]) * DT_HOURS, 6),
++        "soc_end": round(schedule["soc"][-1], 6),
++    }

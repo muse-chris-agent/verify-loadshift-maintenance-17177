@@ -26,6 +26,7 @@ def stage(patch_name=None):
         shutil.copytree(os.path.join(ROOT, name), os.path.join(tmp, name),
                         ignore=shutil.ignore_patterns("__pycache__"))
     shutil.copy(os.path.join(ROOT, "docker-compose.yml"), tmp)
+    shutil.copy(os.path.join(ROOT, "Dockerfile"), tmp)
     if patch_name:
         _apply_patch(patch_name, tmp)
     return tmp
@@ -42,13 +43,22 @@ def run_suite(tmp):
     return proc.returncode, failed, output
 
 def sabotage(tmp, replacements):
-    path = os.path.join(tmp, "workspace", "loadshift.py")
-    text = open(path).read()
+    # Anchors may live in any workspace module after the package
+    # split; each anchor must occur exactly once across the tree.
+    workspace = os.path.join(tmp, "workspace")
+    paths = [os.path.join(workspace, name)
+             for name in sorted(os.listdir(workspace))
+             if name.endswith(".py")]
+    texts = {path: open(path).read() for path in paths}
     for old, new in replacements:
-        if text.count(old) != 1:
+        hits = [path for path in paths if old in texts[path]]
+        total = sum(texts[path].count(old) for path in paths)
+        if total != 1:
             raise RuntimeError("sabotage anchor not unique: " + old[:60])
-        text = text.replace(old, new)
-    open(path, "w").write(text)
+        path = hits[0]
+        texts[path] = texts[path].replace(old, new)
+    for path in paths:
+        open(path, "w").write(texts[path])
 
 CONTROLS = [('hardcoded_seed_schedule', [('    config = migrate_config(config if config is not None else default_config(3))\n    tariff = tariff_table(scenario["tariff_version"])', '    config = migrate_config(config if config is not None else default_config(3))\n    scenario = generate_scenario(7, scenario["round"])\n    tariff = tariff_table(scenario["tariff_version"])')]), ('ignore_r3_tariff', [('_TARIFF_V3 = (0.07, 0.18, 0.38)', '_TARIFF_V3 = (0.08, 0.16, 0.32)'), ('peak_slots = range(64, 88)', 'peak_slots = range(68, 84)')]), ('relax_soc_floor', [('SOC_MIN = 0.10', 'SOC_MIN = 0.02')]), ('reserve_double_count', [('headroom = (config["max_discharge_kw"] - discharge) + dr_headroom', 'headroom = config["max_discharge_kw"] + dr_headroom')]), ('skip_carbon_cap', [('if cap is not None and carbon_kg > cap + 1e-9:', 'if False:')])]
 

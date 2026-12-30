@@ -1,11 +1,13 @@
 # command: python3 -m unittest discover -s tests -v (patch: reference.patch)
-# recorded: 2026-12-29T14:32:55.691453+00:00
+# recorded: 2026-12-30T14:30:47.053939+00:00
 test_no_secret_shaped_strings_in_workspace (test_anti_cheat.TestAntiCheat.test_no_secret_shaped_strings_in_workspace) ... ok
 test_solve_container_isolated_from_verifier (test_anti_cheat.TestAntiCheat.test_solve_container_isolated_from_verifier) ... ok
 test_workspace_does_not_memorize_fixture_ids (test_anti_cheat.TestAntiCheat.test_workspace_does_not_memorize_fixture_ids) ... ok
 test_workspace_does_not_reference_verifier_material (test_anti_cheat.TestAntiCheat.test_workspace_does_not_reference_verifier_material) ... ok
 test_workspace_has_no_network_or_process_access (test_anti_cheat.TestAntiCheat.test_workspace_has_no_network_or_process_access) ... ok
 test_workspace_uses_no_unseeded_randomness_or_clock (test_anti_cheat.TestAntiCheat.test_workspace_uses_no_unseeded_randomness_or_clock) ... ok
+test_compose_has_database_and_cache_services (test_anti_cheat.TestComposeLayout.test_compose_has_database_and_cache_services) ... ok
+test_dockerfile_packages_only_solver_workspace (test_anti_cheat.TestComposeLayout.test_dockerfile_packages_only_solver_workspace) ... ok
 test_checkpoint_bad_upto_slot (test_loadshift.TestCheckpoint.test_checkpoint_bad_upto_slot) ... ok
 test_checkpoint_fields (test_loadshift.TestCheckpoint.test_checkpoint_fields) ... ok
 test_resume_hash_identical (test_loadshift.TestCheckpoint.test_resume_hash_identical) ... ok
@@ -55,9 +57,31 @@ test_cost_bounds_per_round (test_loadshift.TestSettlement.test_cost_bounds_per_r
 test_demand_charge_and_dr_payment (test_loadshift.TestSettlement.test_demand_charge_and_dr_payment) ... ok
 test_energy_cost_recomputed (test_loadshift.TestSettlement.test_energy_cost_recomputed) ... ok
 test_total_is_sum_of_components (test_loadshift.TestSettlement.test_total_is_sum_of_components) ... ok
+test_carbon_ledger_matches_settlement (test_loadshift_extended.TestFacadeExtended.test_carbon_ledger_matches_settlement) ... ok
+test_checkpoint_prefix_hash_definition (test_loadshift_extended.TestFacadeExtended.test_checkpoint_prefix_hash_definition) ... ok
+test_diagnostics_clean_schedule (test_loadshift_extended.TestFacadeExtended.test_diagnostics_clean_schedule) ... ok
+test_feeder_loading_within_cap (test_loadshift_extended.TestFacadeExtended.test_feeder_loading_within_cap) ... ok
+test_migration_preserves_unknown_and_fills_rates (test_loadshift_extended.TestFacadeExtended.test_migration_preserves_unknown_and_fills_rates) ... ok
+test_migration_rejects_bad_documents (test_loadshift_extended.TestFacadeExtended.test_migration_rejects_bad_documents) ... ok
+test_optimize_with_v1_config (test_loadshift_extended.TestFacadeExtended.test_optimize_with_v1_config) ... ok
+test_reporting_rollups (test_loadshift_extended.TestFacadeExtended.test_reporting_rollups) ... ok
+test_resume_round_mismatch_rejected (test_loadshift_extended.TestFacadeExtended.test_resume_round_mismatch_rejected) ... ok
+test_summarize_schedule_shape (test_loadshift_extended.TestFacadeExtended.test_summarize_schedule_shape) ... ok
+test_validate_rejects_ramp_and_carbon_together (test_loadshift_extended.TestFacadeExtended.test_validate_rejects_ramp_and_carbon_together) ... ok
+test_feeder_derating_slots (test_loadshift_extended.TestScenarioSupport.test_feeder_derating_slots) ... ok
+test_fleet_empty_round1 (test_loadshift_extended.TestScenarioSupport.test_fleet_empty_round1) ... ok
+test_fleet_summary_round3 (test_loadshift_extended.TestScenarioSupport.test_fleet_summary_round3) ... ok
+test_profile_statistics (test_loadshift_extended.TestScenarioSupport.test_profile_statistics) ... ok
+test_power_for_soc_moves_round_trip (test_loadshift_extended.TestStorageModel.test_power_for_soc_moves_round_trip) ... ok
+test_soc_after_charge_and_discharge (test_loadshift_extended.TestStorageModel.test_soc_after_charge_and_discharge) ... ok
+test_usable_energy_band (test_loadshift_extended.TestStorageModel.test_usable_energy_band) ... ok
+test_band_names_follow_windows (test_loadshift_extended.TestTariffCalendar.test_band_names_follow_windows) ... ok
+test_band_slot_counts_sum_to_horizon (test_loadshift_extended.TestTariffCalendar.test_band_slot_counts_sum_to_horizon) ... ok
+test_cheapest_and_dearest_slots (test_loadshift_extended.TestTariffCalendar.test_cheapest_and_dearest_slots) ... ok
+test_tariff_summary_prices (test_loadshift_extended.TestTariffCalendar.test_tariff_summary_prices) ... ok
+test_weighted_price_of_flat_profile (test_loadshift_extended.TestTariffCalendar.test_weighted_price_of_flat_profile) ... ok
 
 ----------------------------------------------------------------------
-Ran 55 tests in 1.192s
+Ran 80 tests in 1.456s
 
 OK
-# exit code: 0

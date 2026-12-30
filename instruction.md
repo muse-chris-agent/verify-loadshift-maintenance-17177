@@ -1,6 +1,6 @@
 # Microgrid load shifting: four rounds of maintained evolution
 
-You maintain `workspace/loadshift.py`, a scheduler for a microgrid with
+You maintain the `workspace/` package, a scheduler for a microgrid with
 96 fifteen-minute slots, 2 storage units (aggregated into one capacity
 and one power rating in the config), 1 photovoltaic array, 3 load
 classes folded into one load profile, and, from round 3, a fleet of
@@ -10,9 +10,16 @@ invariants. Everything is offline and deterministic: synthetic seeded
 data only, Python standard library only, no network, no clock, no
 unseeded randomness.
 
-Edit only `workspace/loadshift.py`. The verifier imports that module
-and recomputes every invariant and every settlement figure from the
-schedule you return. Self-reported totals are not trusted.
+Edit only files under `workspace/`. The package splits along
+operational lines: `loadshift.py` is the facade, with tariff
+calendars, config schemas, scenario generation, the storage model,
+reserve sizing, feasibility checks, the settlement ledger, dispatch
+planning, and schedule snapshots in `ls_*.py` modules beside it.
+The verifier imports the facade and recomputes every invariant and
+every settlement figure from the schedule you return. Self-reported
+totals are not trusted. The compose stack also carries Postgres and
+Redis services for operator side persistence; the solve container
+itself runs offline with only the workspace mounted.
 
 ## Rounds
 
@@ -71,7 +78,7 @@ E_MIGRATION`.
 - `generate_scenario(seed=7, round_no=4)` returns the deterministic
   scenario dict: `seed, round, slots, load_kw, pv_kw, ev_kw,
   feeder_cap_kw, dr_window, island_slots, carbon_cap_kg,
-  tariff_version, storage_units, fleet_ev_count`. The starter already
+  tariff_version, storage_units, fleet_ev_count`. The shipped code already
   implements this generator; keep its output identical so cross-round
   regressions stay explainable. Round layering: R1 has no EV, no DR
   window, no island, no carbon cap, tariff v1, feeder 200 kW

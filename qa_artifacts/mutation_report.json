@@ -5,13 +5,13 @@
   "results": [
     {
       "detected": true,
-      "failing_tests": 2,
+      "failing_tests": 3,
       "first_failure": "test_reserve_energy_backing_rejected (test_loadshift.TestConstraints.test_reserve_energy_backing_rejected)",
       "mutant": "soc_floor_relaxed"
     },
     {
       "detected": true,
-      "failing_tests": 1,
+      "failing_tests": 2,
       "first_failure": "test_soc_band_and_mutual_exclusion (test_loadshift.TestCrossRound.test_soc_band_and_mutual_exclusion)",
       "mutant": "soc_ceiling_raised"
     },
@@ -23,7 +23,7 @@
     },
     {
       "detected": true,
-      "failing_tests": 1,
+      "failing_tests": 3,
       "first_failure": "test_tariff_tables (test_loadshift.TestCrossRound.test_tariff_tables)",
       "mutant": "tariff_v3_peak_stale"
     },
@@ -41,13 +41,13 @@
     },
     {
       "detected": true,
-      "failing_tests": 1,
+      "failing_tests": 2,
       "first_failure": "test_v1_to_v3_defaults (test_loadshift.TestMigration.test_v1_to_v3_defaults)",
       "mutant": "migration_eta_default_wrong"
     },
     {
       "detected": true,
-      "failing_tests": 2,
+      "failing_tests": 3,
       "first_failure": "test_migration_bad_capacity (test_loadshift.TestMigration.test_migration_bad_capacity)",
       "mutant": "migration_overwrites_explicit"
     },
@@ -59,25 +59,25 @@
     },
     {
       "detected": true,
-      "failing_tests": 6,
+      "failing_tests": 7,
       "first_failure": "test_r4_feasible_carbon_and_island (test_loadshift.TestConstraints.test_r4_feasible_carbon_and_island)",
       "mutant": "dr_rating_shrunk"
     },
     {
       "detected": true,
-      "failing_tests": 1,
+      "failing_tests": 2,
       "first_failure": "test_ramp_break_rejected (test_loadshift.TestConstraints.test_ramp_break_rejected)",
       "mutant": "ramp_limit_inflated"
     },
     {
       "detected": true,
-      "failing_tests": 1,
+      "failing_tests": 2,
       "first_failure": "test_carbon_and_grid_energy (test_loadshift.TestSettlement.test_carbon_and_grid_energy)",
       "mutant": "carbon_factor_understated"
     },
     {
       "detected": true,
-      "failing_tests": 1,
+      "failing_tests": 2,
       "first_failure": "test_demand_charge_and_dr_payment (test_loadshift.TestSettlement.test_demand_charge_and_dr_payment)",
       "mutant": "demand_rate_zeroed"
     },
@@ -95,19 +95,19 @@
     },
     {
       "detected": true,
-      "failing_tests": 2,
+      "failing_tests": 4,
       "first_failure": "test_feeder_break_rejected (test_loadshift.TestConstraints.test_feeder_break_rejected)",
       "mutant": "feeder_derating_dropped"
     },
     {
       "detected": true,
-      "failing_tests": 1,
+      "failing_tests": 2,
       "first_failure": "test_round_layering (test_loadshift.TestCrossRound.test_round_layering)",
       "mutant": "ev_fleet_dropped"
     },
     {
       "detected": true,
-      "failing_tests": 4,
+      "failing_tests": 5,
       "first_failure": "setUpClass (test_loadshift.TestCheckpoint)",
       "mutant": "island_slots_moved"
     },
@@ -125,13 +125,13 @@
     },
     {
       "detected": true,
-      "failing_tests": 6,
+      "failing_tests": 7,
       "first_failure": "test_r1_feasible (test_loadshift.TestConstraints.test_r1_feasible)",
       "mutant": "soc_dynamics_eta_flipped"
     },
     {
       "detected": true,
-      "failing_tests": 5,
+      "failing_tests": 6,
       "first_failure": "test_r2_feasible_and_reserve_held (test_loadshift.TestConstraints.test_r2_feasible_and_reserve_held)",
       "mutant": "balance_ignores_dr"
     },
@@ -185,13 +185,13 @@
     },
     {
       "detected": true,
-      "failing_tests": 5,
+      "failing_tests": 7,
       "first_failure": "test_r4_feasible_carbon_and_island (test_loadshift.TestConstraints.test_r4_feasible_carbon_and_island)",
       "mutant": "pv_forecast_shrunk"
     },
     {
       "detected": true,
-      "failing_tests": 2,
+      "failing_tests": 3,
       "first_failure": "test_peak_shaving_and_arbitrage_direction (test_loadshift.TestCrossRound.test_peak_shaving_and_arbitrage_direction)",
       "mutant": "evening_peak_shrunk"
     }

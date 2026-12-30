@@ -17,7 +17,7 @@ stage() {
   # stage <name> <patch-or-empty>
   mkdir -p "$TMP/$1"
   cp -r workspace tests solution "$TMP/$1/"
-  cp docker-compose.yml "$TMP/$1/"
+  cp docker-compose.yml Dockerfile "$TMP/$1/"
   find "$TMP/$1" -name __pycache__ -type d -prune -exec rm -rf {} + 2>/dev/null
   if [ -n "$2" ]; then
     (cd "$TMP/$1" && python3 solution/apply_patch.py "solution/$2") || return 1

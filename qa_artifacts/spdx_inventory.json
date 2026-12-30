@@ -8,13 +8,14 @@
       "qa_artifacts/spdx_scan.py"
     ],
     "copy": [
-      "tests/test_loadshift.py"
+      "tests/test_loadshift.py",
+      "tests/test_loadshift_extended.py"
     ],
     "datetime": [
       "qa_artifacts/run_model_trial.py"
     ],
     "hashlib": [
-      "workspace/loadshift.py"
+      "workspace/ls_checkpoint.py"
     ],
     "importlib": [
       "qa_artifacts/run_milestones.py",
@@ -22,19 +23,105 @@
       "qa_artifacts/run_negative_controls.py"
     ],
     "json": [
+      "checkpoints/m1/check_m1.py",
+      "checkpoints/m2/check_m2.py",
+      "checkpoints/m3/check_m3.py",
+      "checkpoints/m4/check_m4.py",
       "qa_artifacts/run_milestones.py",
       "qa_artifacts/run_model_trial.py",
       "qa_artifacts/run_mutants.py",
       "qa_artifacts/spdx_scan.py",
-      "workspace/loadshift.py"
+      "workspace/ls_checkpoint.py"
     ],
     "loadshift": [
-      "tests/test_loadshift.py"
+      "checkpoints/m1/check_m1.py",
+      "checkpoints/m2/check_m2.py",
+      "checkpoints/m3/check_m3.py",
+      "checkpoints/m4/check_m4.py",
+      "tests/test_loadshift.py",
+      "tests/test_loadshift_extended.py"
     ],
-    "math": [
+    "ls_carbon": [
+      "tests/test_loadshift_extended.py"
+    ],
+    "ls_checkpoint": [
       "workspace/loadshift.py"
     ],
+    "ls_config": [
+      "workspace/loadshift.py",
+      "workspace/ls_optimizer.py",
+      "workspace/ls_settlement.py",
+      "workspace/ls_validation.py"
+    ],
+    "ls_constants": [
+      "workspace/loadshift.py",
+      "workspace/ls_carbon.py",
+      "workspace/ls_checkpoint.py",
+      "workspace/ls_diagnostics.py",
+      "workspace/ls_feeder.py",
+      "workspace/ls_fleet.py",
+      "workspace/ls_optimizer.py",
+      "workspace/ls_profiles.py",
+      "workspace/ls_reporting.py",
+      "workspace/ls_reserve.py",
+      "workspace/ls_scenario.py",
+      "workspace/ls_settlement.py",
+      "workspace/ls_storage.py",
+      "workspace/ls_tariff.py",
+      "workspace/ls_validation.py"
+    ],
+    "ls_diagnostics": [
+      "tests/test_loadshift_extended.py"
+    ],
+    "ls_feeder": [
+      "tests/test_loadshift_extended.py"
+    ],
+    "ls_fleet": [
+      "tests/test_loadshift_extended.py"
+    ],
+    "ls_optimizer": [
+      "workspace/loadshift.py",
+      "workspace/ls_checkpoint.py"
+    ],
+    "ls_profiles": [
+      "tests/test_loadshift_extended.py"
+    ],
+    "ls_reporting": [
+      "tests/test_loadshift_extended.py",
+      "workspace/loadshift.py"
+    ],
+    "ls_reserve": [
+      "workspace/loadshift.py",
+      "workspace/ls_diagnostics.py",
+      "workspace/ls_optimizer.py"
+    ],
+    "ls_scenario": [
+      "workspace/loadshift.py"
+    ],
+    "ls_settlement": [
+      "workspace/loadshift.py"
+    ],
+    "ls_storage": [
+      "tests/test_loadshift_extended.py",
+      "workspace/ls_diagnostics.py"
+    ],
+    "ls_tariff": [
+      "tests/test_loadshift_extended.py",
+      "workspace/loadshift.py",
+      "workspace/ls_settlement.py"
+    ],
+    "ls_validation": [
+      "workspace/loadshift.py"
+    ],
+    "math": [
+      "workspace/ls_profiles.py",
+      "workspace/ls_scenario.py"
+    ],
     "os": [
+      "checkpoints/m1/check_m1.py",
+      "checkpoints/m2/check_m2.py",
+      "checkpoints/m3/check_m3.py",
+      "checkpoints/m4/check_m4.py",
       "qa_artifacts/run_milestones.py",
       "qa_artifacts/run_model_trial.py",
       "qa_artifacts/run_mutants.py",
@@ -42,10 +129,12 @@
       "qa_artifacts/spdx_scan.py",
       "solution/apply_patch.py",
       "tests/test_anti_cheat.py",
-      "tests/test_loadshift.py"
+      "tests/test_loadshift.py",
+      "tests/test_loadshift_extended.py",
+      "workspace/loadshift.py"
     ],
     "random": [
-      "workspace/loadshift.py"
+      "workspace/ls_scenario.py"
     ],
     "re": [
       "qa_artifacts/run_model_trial.py",
@@ -64,13 +153,19 @@
       "qa_artifacts/run_negative_controls.py"
     ],
     "sys": [
+      "checkpoints/m1/check_m1.py",
+      "checkpoints/m2/check_m2.py",
+      "checkpoints/m3/check_m3.py",
+      "checkpoints/m4/check_m4.py",
       "qa_artifacts/run_milestones.py",
       "qa_artifacts/run_model_trial.py",
       "qa_artifacts/run_mutants.py",
       "qa_artifacts/run_negative_controls.py",
       "qa_artifacts/spdx_scan.py",
       "solution/apply_patch.py",
-      "tests/test_loadshift.py"
+      "tests/test_loadshift.py",
+      "tests/test_loadshift_extended.py",
+      "workspace/loadshift.py"
     ],
     "tempfile": [
       "qa_artifacts/run_milestones.py",
@@ -84,7 +179,8 @@
     ],
     "unittest": [
       "tests/test_anti_cheat.py",
-      "tests/test_loadshift.py"
+      "tests/test_loadshift.py",
+      "tests/test_loadshift_extended.py"
     ]
   },
   "license": "MIT",
@@ -98,6 +194,22 @@
     "importlib",
     "json",
     "loadshift",
+    "ls_carbon",
+    "ls_checkpoint",
+    "ls_config",
+    "ls_constants",
+    "ls_diagnostics",
+    "ls_feeder",
+    "ls_fleet",
+    "ls_optimizer",
+    "ls_profiles",
+    "ls_reporting",
+    "ls_reserve",
+    "ls_scenario",
+    "ls_settlement",
+    "ls_storage",
+    "ls_tariff",
+    "ls_validation",
     "math",
     "os",
     "random",

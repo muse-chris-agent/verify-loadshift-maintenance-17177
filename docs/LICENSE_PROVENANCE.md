@@ -3,9 +3,9 @@
 ## Origin
 
 Every file in this repository was written for this task. The load
-shifting scheduler, the starter skeleton, the reference and
-alternative implementations, the verifier tests, and all verification
-scripts are original code. Load, photovoltaic, feeder, and EV
+shifting scheduler package, the reference and alternative
+implementations, the verifier tests, the database schema, and all
+verification scripts are original code. Load, photovoltaic, feeder, and EV
 profiles are synthetic and generated at runtime from fixed seeds by
 generate_scenario. No production data, no real grid data, no real
 user data, no personal information, and no third party content of
@@ -14,21 +14,25 @@ any kind are included.
 ## Dependency inventory
 
 The runtime is the Python 3.12 standard library on the
-python:3.12.7-slim-bookworm base image. There are zero third party dependencies,
-so there is no copyleft exposure: no GPL, AGPL, LGPL, or MPL licensed
-component is used, vendored, or required at build or run time.
+python:3.12.7-slim-bookworm base image, with postgres:16-alpine and
+redis:7.2-alpine as compose side services for operator records.
+There are zero third party Python dependencies, so there is no
+copyleft exposure in the shipped code.
 
 | Component | Source | SPDX license |
 |---|---|---|
 | This repository, all code and prose | Original work for this task | MIT |
 | Python standard library modules | Python Software Foundation | PSF-2.0 |
 | python:3.12.7-slim-bookworm base image | Docker official image | PSF-2.0 and MIT style component licenses |
+| postgres:16-alpine compose service | Docker official image | PostgreSQL License |
+| redis:7.2-alpine compose service | Docker official image | BSD style component licenses |
 
 Standard library modules imported across the repository are limited
 to argparse, ast, copy, datetime, hashlib, importlib, json, math, os,
-random, re, shutil, subprocess, sys, tempfile, time, and unittest. The subprocess and
-tempfile imports appear only in verification scripts under
-qa_artifacts, never in the solver workspace.
+random, re, shutil, subprocess, sys, tempfile, time, and unittest,
+plus the first party ls_*.py modules inside the solver workspace.
+The subprocess and tempfile imports appear only in verification
+scripts under qa_artifacts, never in the solver workspace.
 qa_artifacts/spdx_scan.py rechecks this inventory mechanically and
 writes qa_artifacts/spdx_inventory.json.
 

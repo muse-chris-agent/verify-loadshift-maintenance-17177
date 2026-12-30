@@ -38,7 +38,10 @@ def load_solver(patch_name, label):
         shutil.copytree(os.path.join(ROOT, name), os.path.join(tmp, name),
                         ignore=shutil.ignore_patterns("__pycache__"))
     _apply_patch(patch_name, tmp)
-    path = os.path.join(tmp, "workspace", "loadshift.py")
+    workspace = os.path.join(tmp, "workspace")
+    if workspace not in sys.path:
+        sys.path.insert(0, workspace)
+    path = os.path.join(workspace, "loadshift.py")
     spec = importlib.util.spec_from_file_location(label, path)
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
@@ -93,8 +96,8 @@ def check_trace():
                 if field not in row:
                     problems.append("trace line %d lacks %s" % (number, field))
             wait = row.get("wait_ms")
-            if not isinstance(wait, (int, float)) or isinstance(wait, bool) or wait < 0:
-                problems.append("trace line %d wait_ms not a non-negative number" % number)
+            if not isinstance(wait, (int, float)) or isinstance(wait, bool) or wait <= 0:
+                problems.append("trace line %d wait_ms not a positive number" % number)
             for field in ("input_tokens", "output_tokens"):
                 value = row.get(field)
                 if not isinstance(value, int) or isinstance(value, bool) or value < 0:

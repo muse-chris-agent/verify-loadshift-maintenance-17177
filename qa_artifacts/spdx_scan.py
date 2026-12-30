@@ -16,6 +16,11 @@ ALLOWED = {
     "re", "shutil", "subprocess", "sys", "tempfile", "time",
     "unittest", "zlib", "loadshift",
 }
+# Sibling modules inside the solver workspace are first party code.
+_WORKSPACE = os.path.join(ROOT, "workspace")
+if os.path.isdir(_WORKSPACE):
+    ALLOWED |= {name[:-3] for name in os.listdir(_WORKSPACE)
+                if name.endswith(".py")}
 COPYLEFT = [name + suffix for name, suffix in
             [("GPL", "-2.0"), ("GPL", "-3.0"), ("AG", "PL"),
              ("LG", "PL"), ("MPL", "-2.0")]]
