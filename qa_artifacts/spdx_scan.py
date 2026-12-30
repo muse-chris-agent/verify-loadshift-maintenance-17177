@@ -182,6 +182,8 @@ def main(argv=None):
                 "  verify:", 1)[0]
         if "network_mode: " + "none" not in solve_block:
             problems.append("solve service is not network isolated")
+        if "build:" in solve_block:
+            problems.append("solve service must not use a build context")
 
     skip_names = {"spdx_scan.py", "checksums.sha256",
                   "compliance_scan.txt", "spdx_inventory.json"}

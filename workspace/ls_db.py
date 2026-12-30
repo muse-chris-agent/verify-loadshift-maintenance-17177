@@ -13,7 +13,10 @@ layer keeps its records in process memory for offline checks.
 from contextlib import contextmanager
 from decimal import Decimal
 
-import pg8000.dbapi
+try:
+    import pg8000.dbapi
+except ImportError:  # driver installed by the task image
+    pg8000 = None
 
 from ls_constants import SCHEDULE_FIELDS, SLOTS
 from ls_service_config import ServiceConfig
@@ -70,6 +73,9 @@ class ScheduleDb:
             raise PersistenceError("postgres is not configured")
         if self._connect_factory is not None:
             return self._connect_factory(parts)
+        if pg8000 is None:
+            raise PersistenceError(
+                "pg8000 driver is not installed in this environment")
         return pg8000.dbapi.connect(
             host=parts["host"],
             port=parts["port"],

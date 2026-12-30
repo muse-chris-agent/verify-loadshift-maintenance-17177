@@ -233,6 +233,8 @@ class TestComposeLayout(unittest.TestCase):
             "  verify:", 1)[0]
         self.assertIn("./workspace:/app", solve_block)
         self.assertIn("network_mode: " + "none", solve_block)
+        self.assertIn("image: python:3.12.7-slim-bookworm", solve_block)
+        self.assertNotIn("build:", solve_block)
         for marker in ("./test" + "s", "./solu" + "tion", "./aud" + "it",
                        "./check" + "points", "./fixtures",
                        "./instruction.md", "./db/init",

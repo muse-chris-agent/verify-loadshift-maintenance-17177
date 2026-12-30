@@ -15,7 +15,10 @@ import json
 import time
 from contextlib import contextmanager
 
-import redis
+try:
+    import redis
+except ImportError:  # driver installed by the task image
+    redis = None
 
 from ls_db import PersistenceError
 from ls_service_config import ServiceConfig
@@ -65,6 +68,9 @@ class ScheduleCache:
             raise PersistenceError("redis is not configured")
         if self._client_factory is not None:
             return self._client_factory(parts)
+        if redis is None:
+            raise PersistenceError(
+                "redis driver is not installed in this environment")
         return redis.Redis(
             host=parts["host"],
             port=parts["port"],
