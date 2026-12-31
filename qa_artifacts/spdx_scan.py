@@ -184,6 +184,16 @@ def main(argv=None):
             problems.append("solve service is not network isolated")
         if "./workspace:/app" not in solve_block:
             problems.append("solve service must mount only the workspace")
+        for marker in ("image: python:3.12.7-slim-bookworm",
+                       'user: "1000:1000"', "read_only: true",
+                       "cap_drop:", "no-new-privileges:true",
+                       "privileged: false"):
+            if marker not in solve_block:
+                problems.append("solve service missing " + marker)
+        for marker in ("build:", "@sha256:", "tmpfs", "depends_on",
+                       "PGHOST", "REDIS_HOST", "tasknet"):
+            if marker in solve_block:
+                problems.append("solve service must not contain " + marker)
 
     skip_names = {"spdx_scan.py", "checksums.sha256",
                   "compliance_scan.txt", "spdx_inventory.json"}

@@ -60,9 +60,17 @@ services:
     networks:
       - tasknet
   solve:
-    build: .
+    image: python:3.12.7-slim-bookworm
+    working_dir: /app
     command: ["sleep", "infinity"]
     network_mode: none
+    read_only: true
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    user: "1000:1000"
+    privileged: false
     cpus: 2
     mem_limit: 4g
     environment:

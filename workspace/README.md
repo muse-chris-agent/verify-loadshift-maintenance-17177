@@ -7,7 +7,7 @@ generation, storage model, reserve sizing, feasibility checks,
 settlement ledger, dispatch planning, schedule snapshots, operator
 reporting, service configuration, Postgres persistence through
 pg8000, Redis caching, the ThreadingHTTPServer API, and the
-operator CLI. The full contract is in the task instruction.md:
+operator CLI. The contract for this workspace is to
 maintain the 96 slot microgrid scheduler across four evolution
 rounds, keep every invariant (power balance within 1e-6 kW, SOC
 10 to 95 percent, ramp, derated feeder, reserve without double

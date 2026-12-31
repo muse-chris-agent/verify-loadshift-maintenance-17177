@@ -210,8 +210,8 @@ sanitized configuration and one run summary.
 Compose services are `db` (postgres:16.4-alpine, schema from
 `db/init/`, `pg_isready` healthcheck), `cache` (redis:7.2-alpine,
 `redis-cli ping` healthcheck), `api` (the HTTP service above with
-a `/health` healthcheck), `solve` (only the workspace mounted,
-networking disabled), and `verify` (the full test suite on the
+a `/health` healthcheck), `solve` (plain python:3.12.7-slim-bookworm image, only the
+workspace mounted, networking disabled, non-root, read-only), and `verify` (the full test suite on the
 internal network with `PGHOST=db`, `REDIS_HOST=cache`,
 `API_BASE_URL=http://api:8080`, and `REQUIRE_LIVE_INFRA=1`, so the
 live integration suite runs against real Postgres, Redis, and

@@ -79,8 +79,9 @@ bridge network: db (postgres:16.4-alpine, schema from db/init/,
 pg_isready healthcheck), cache (redis:7.2-alpine, redis-cli ping
 healthcheck), api (python3 -B loadshift.py serve on port 8080
 with a /health healthcheck that performs a real Postgres
-SELECT 1 and a real Redis PING), solve (only the workspace
-mounted, networking disabled, so a solver there cannot see tests,
+SELECT 1 and a real Redis PING), solve (plain python:3.12.7-slim-bookworm image with no build
+context, only the workspace mounted, networking disabled,
+non-root, read-only root filesystem, so a solver there cannot see tests,
 solution, checkpoints, or verification artifacts), and verify
 (the full suite with PGHOST=db, REDIS_HOST=cache,
 API_BASE_URL=http://api:8080, and REQUIRE_LIVE_INFRA=1, waiting
