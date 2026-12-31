@@ -1,0 +1,162 @@
+diff --git a/workspace/ls_config.py b/workspace/ls_config.py
+index 567abed..21a8468 100644
+--- a/workspace/ls_config.py
++++ b/workspace/ls_config.py
+@@ -10,6 +10,8 @@ in the field still carry version 1 documents, so migration runs
+ on every load.
+ """
+ 
++import math
++
+ _V1_FIELDS = (
+     "version", "capacity_kwh", "max_charge_kw", "max_discharge_kw",
+     "initial_soc", "tariff_version",
+@@ -17,6 +19,8 @@ _V1_FIELDS = (
+ 
+ def default_config(version=3):
+     """Return a fresh config dict at the requested schema version."""
++    if isinstance(version, bool):
++        raise ValueError("E_MIGRATION: unknown config version %r" % (version,))
+     if version == 1:
+         return {
+             "version": 1,
+@@ -62,11 +66,33 @@ def migrate_config(config):
+     defaults so downstream modules can read every rate directly.
+     The input document is left unchanged.
+     """
+-    migrated = dict(config)
+-    for key, value in default_config(3).items():
+-        if key not in migrated:
+-            migrated[key] = value
++    if not isinstance(config, dict):
++        raise ValueError("E_MIGRATION: config must be a dict")
++    version = config.get("version")
++    if isinstance(version, bool) or version not in (1, 3):
++        raise ValueError("E_MIGRATION: unknown config version %r" % (version,))
++
++    migrated = default_config(3)
++    migrated.update(config)
++    tariff_version = migrated["tariff_version"]
++    if isinstance(tariff_version, bool) or tariff_version not in (1, 3):
++        raise ValueError("E_MIGRATION: unknown tariff version %r" % (tariff_version,))
++
++    for key in ("capacity_kwh", "max_charge_kw", "max_discharge_kw",
++                "initial_soc"):
++        value = migrated[key]
++        if (isinstance(value, bool) or not isinstance(value, (int, float))
++                or (isinstance(value, float) and not math.isfinite(value))):
++            raise ValueError("E_MIGRATION: invalid %s" % key)
++        if key == "initial_soc":
++            if not 0.0 <= value <= 1.0:
++                raise ValueError("E_MIGRATION: initial_soc must be within 0..1")
++        elif value <= 0.0:
++            raise ValueError("E_MIGRATION: %s must be positive" % key)
++
+     migrated["version"] = 3
++    if version == 1:
++        migrated["tariff_version"] = 3
+     return migrated
+ 
+ def config_summary(config):
+diff --git a/workspace/ls_reserve.py b/workspace/ls_reserve.py
+index 307b6ce..076873e 100644
+--- a/workspace/ls_reserve.py
++++ b/workspace/ls_reserve.py
+@@ -12,46 +12,45 @@ slots report no reserve because the feeder is disconnected.
+ 
+ from ls_constants import DT_HOURS, SLOTS, SOC_MIN
+ 
+-_COVERAGE_SHARE = 0.5
+ 
+ def peak_gross_demand_kw(scenario):
+     """Return the largest load plus fleet demand in the horizon."""
+     return max(
+         scenario["load_kw"][t] + scenario["ev_kw"][t] for t in range(SLOTS))
+ 
+-def required_reserve_kw(scenario, config):
+-    """Return reserve owed in each grid connected slot, in kW.
+ 
+-    The two storage units share the obligation, so each unit
+-    carries an equal share of the site level requirement and the
+-    controller reports the per unit figure.
+-    """
++def required_reserve_kw(scenario, config):
++    """Return the full site reserve owed in each grid connected slot."""
+     if scenario["round"] < 2:
+         return 0.0
+-    site_requirement = config["reserve_frac"] * peak_gross_demand_kw(scenario)
+-    return site_requirement * _COVERAGE_SHARE
++    return config["reserve_frac"] * peak_gross_demand_kw(scenario)
++
+ 
+ def discharge_headroom_kw(discharge_kw, config):
+     """Return uncommitted discharge rating in one slot."""
+     return config["max_discharge_kw"] - discharge_kw
+ 
++
+ def dr_headroom_kw(scenario, config, slot, dr_kw):
+     """Return uncommitted demand response rating in one slot."""
+     if slot in scenario["dr_window"]:
+         return config["dr_max_kw"] - dr_kw
+     return 0.0
+ 
++
+ def reserve_headroom_kw(scenario, config, slot, discharge_kw, dr_kw):
+     """Return total headroom available to back reserve in a slot."""
+     return discharge_headroom_kw(discharge_kw, config) + dr_headroom_kw(
+         scenario, config, slot, dr_kw)
+ 
++
+ def reserve_energy_backed(reserve_kw, soc, config):
+     """Return True when stored energy covers reserve for a slot."""
+     deliverable = (soc - SOC_MIN) * config["capacity_kwh"]
+     deliverable *= config["eta_discharge"]
+     return reserve_kw * DT_HOURS <= deliverable + 1e-9
+ 
++
+ def reserve_summary(scenario, config, schedule):
+     """Summarize held reserve against the requirement."""
+     required = required_reserve_kw(scenario, config)
+@@ -67,6 +66,7 @@ def reserve_summary(scenario, config, schedule):
+         "island_slots": sorted(island),
+     }
+ 
++
+ def reserve_profile(scenario, config):
+     """Return the reserve obligation for every slot."""
+     required = required_reserve_kw(scenario, config)
+diff --git a/workspace/ls_settlement.py b/workspace/ls_settlement.py
+index c2250b2..0e267a5 100644
+--- a/workspace/ls_settlement.py
++++ b/workspace/ls_settlement.py
+@@ -38,18 +38,25 @@ def settle(scenario, config, schedule):
+     response = dr_payment(config, schedule)
+     grid_kwh = grid_energy_kwh(schedule)
+     carbon_kg = grid_kwh * config["carbon_factor_kg_per_kwh"]
++    throughput_kwh = (sum(schedule["charge_kw"]) +
++                      sum(schedule["discharge_kw"])) * DT_HOURS
++    degradation = throughput_kwh * config["degradation_per_kwh"]
+     unserved_kwh = sum(schedule["unserved_kw"]) * DT_HOURS
++    unserved_cost = unserved_kwh * config["unserved_penalty_per_kwh"]
++    peak = peak_grid_kw(schedule)
++    demand_charge = peak * config["demand_rate_per_kw"]
++    total = energy + response + degradation + unserved_cost + demand_charge
+     return {
+         "energy_cost": round(energy, 6),
+         "dr_payment": round(response, 6),
+-        "degradation_cost": 0.0,
++        "degradation_cost": round(degradation, 6),
+         "unserved_kwh": round(unserved_kwh, 6),
+-        "unserved_cost": 0.0,
+-        "peak_grid_kw": round(peak_grid_kw(schedule), 6),
+-        "demand_charge": 0.0,
++        "unserved_cost": round(unserved_cost, 6),
++        "peak_grid_kw": round(peak, 6),
++        "demand_charge": round(demand_charge, 6),
+         "grid_kwh": round(grid_kwh, 6),
+         "carbon_kg": round(carbon_kg, 6),
+-        "total_cost": round(energy + response, 6),
++        "total_cost": round(total, 6),
+     }
+ 
+ def schedule_cost(scenario, config, schedule):

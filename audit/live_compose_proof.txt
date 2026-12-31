@@ -1,0 +1,183 @@
+# Live Docker Verification Proof (#17177 V3.0.0)
+
+- Static AST Reachability: {'pkg': 'workspace', 'entries': ['loadshift'], 'total_modules': 22, 'reachable_count': 22, 'orphans': []}
+- Exact Duplicate Code/SQL Files: 0
+- Compose Services: ['db', 'cache', 'api', 'solve', 'verify'] (valid=True, drivers_match=True)
+- Patch Divergence (`reference.patch` vs `alt_impl.patch`): SequenceMatcher = 0.041
+- Solve Container Isolation: True
+
+## NOP (Untouched Starter)
+- runner: live_docker_compose
+- verify_rc: 1
+- tail:
+ts_ramp_and_carbon_together
+    self.assertIn("E_RAMP", codes)
+AssertionError: 'E_RAMP' not found in ['E_BALANCE', 'E_FEEDER', 'E_FEEDER', 'E_FEEDER', 'E_FEEDER', 'E_FEEDER', 'E_FEEDER', 'E_FEEDER', 'E_FEEDER', 'E_FEEDER', 'E_FEEDER', 'E_FEEDER']
+
+----------------------------------------------------------------------
+Ran 95 tests in 4.238s
+
+FAILED (failures=30, errors=1, skipped=2)
+--- STDOUT ---
+  "first_slot": 0,
+        "last_slot": 95,
+        "price_per_kwh": 0.07,
+        "slots": 32
+      },
+      "peak": {
+        "first_slot": 64,
+        "last_slot": 87,
+        "price_per_kwh": 0.38,
+        "slots": 24
+      },
+      "shoulder": {
+        "first_slot": 28,
+        "last_slot": 91,
+        "price_per_kwh": 0.18,
+        "slots": 40
+      },
+      "version": 3
+    },
+    "violation_counts": {
+      "E_FEEDER": 11
+    }
+  },
+  "round": 4,
+  "schedule_hash": "0a1acf796a757dbdaad556912364ea869391f4bf64460e34f5740126747dff69",
+  "seed": 7,
+  "settlement": {
+    "carbon_kg": 1063.6594,
+    "degradation_cost": 0.0,
+    "demand_charge": 0.0,
+    "dr_payment": 0.0,
+    "energy_cost": 424.864978,
+    "grid_kwh": 1933.926182,
+    "peak_grid_kw": 149.356421,
+    "total_cost": 424.864978,
+    "unserved_cost": 0.0,
+    "unserved_kwh": 0.0
+  },
+  "validate_status": 200,
+  "validated_hash": "0a1acf796a757dbdaad556912364ea869391f4bf64460e34f5740126747dff69",
+  "violation_count": 11
+}
+
+## Oracle Reference Solution
+- runner: live_docker_compose
+- verify_rc: 0
+- live_pg_proof:
+4
+201
+- live_redis_proof:
+3
+total_commands_processed:94
+keyspace_hits:9
+keyspace_misses:5
+- tail:
+e <_io.TextIOWrapper name=3 encoding='UTF-8'>
+  if method() is not None:
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+ok
+test_stack_check_covers_every_module (test_service_modules.TestStackAndServe.test_stack_check_covers_every_module) ... ok
+
+----------------------------------------------------------------------
+Ran 95 tests in 11.071s
+
+OK (skipped=2)
+--- STDOUT ---
+      "first_slot": 0,
+        "last_slot": 95,
+        "price_per_kwh": 0.07,
+        "slots": 32
+      },
+      "peak": {
+        "first_slot": 64,
+        "last_slot": 87,
+        "price_per_kwh": 0.38,
+        "slots": 24
+      },
+      "shoulder": {
+        "first_slot": 28,
+        "last_slot": 91,
+        "price_per_kwh": 0.18,
+        "slots": 40
+      },
+      "version": 3
+    },
+    "violation_counts": {}
+  },
+  "round": 4,
+  "schedule_hash": "85c3f7bcd4f9049c8a942c3fb0eba582d46f0bfa4fa1f7117ae12b6d44a9c331",
+  "seed": 7,
+  "settlement": {
+    "carbon_kg": 982.361658,
+    "degradation_cost": 2.310667,
+    "demand_charge": 36.851414,
+    "dr_payment": 6.4,
+    "energy_cost": 353.471777,
+    "grid_kwh": 1786.112105,
+    "peak_grid_kw": 105.289754,
+    "total_cost": 424.235717,
+    "unserved_cost": 25.20186,
+    "unserved_kwh": 10.080744
+  },
+  "validate_status": 200,
+  "validated_hash": "85c3f7bcd4f9049c8a942c3fb0eba582d46f0bfa4fa1f7117ae12b6d44a9c331",
+  "violation_count": 0
+}
+
+## Alternative Independent Solution
+- runner: live_docker_compose
+- verify_rc: 0
+- tail:
+e <_io.TextIOWrapper name=3 encoding='UTF-8'>
+  if method() is not None:
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+ok
+test_stack_check_covers_every_module (test_service_modules.TestStackAndServe.test_stack_check_covers_every_module) ... ok
+
+----------------------------------------------------------------------
+Ran 95 tests in 53.641s
+
+OK (skipped=2)
+--- STDOUT ---
+        "first_slot": 0,
+        "last_slot": 95,
+        "price_per_kwh": 0.07,
+        "slots": 32
+      },
+      "peak": {
+        "first_slot": 64,
+        "last_slot": 87,
+        "price_per_kwh": 0.38,
+        "slots": 24
+      },
+      "shoulder": {
+        "first_slot": 28,
+        "last_slot": 91,
+        "price_per_kwh": 0.18,
+        "slots": 40
+      },
+      "version": 3
+    },
+    "violation_counts": {}
+  },
+  "round": 4,
+  "schedule_hash": "9026143347ba4839dc8809ae3f49910de0a965ece805ff57563c04a21cbeb812",
+  "seed": 7,
+  "settlement": {
+    "carbon_kg": 983.032932,
+    "degradation_cost": 2.730401,
+    "demand_charge": 44.294709,
+    "dr_payment": 6.4,
+    "energy_cost": 354.6442,
+    "grid_kwh": 1787.332603,
+    "peak_grid_kw": 126.556311,
+    "total_cost": 431.305446,
+    "unserved_cost": 23.236136,
+    "unserved_kwh": 9.294454
+  },
+  "validate_status": 200,
+  "validated_hash": "9026143347ba4839dc8809ae3f49910de0a965ece805ff57563c04a21cbeb812",
+  "violation_count": 0
+}
